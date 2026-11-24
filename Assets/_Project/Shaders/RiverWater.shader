@@ -11,7 +11,7 @@ Shader "GrowingUp/RiverWater"
         _DeepColor ("Deep Colour", Color) = (0.07, 0.25, 0.32, 0.9)
         _SkyColor ("Sky Reflection Colour", Color) = (0.55, 0.72, 0.86, 1)
         _FoamColor ("Foam Colour", Color) = (0.95, 0.97, 1, 1)
-        _Flow ("Flow Direction (xz) & Speed (w)", Vector) = (1, 0, 0, 0.45)
+        _Flow ("Flow Direction (xz) & Speed (w)", Vector) = (1, 0, 0, 0.18)
         _RippleScale ("Ripple Scale", Float) = 6
         _RippleStrength ("Ripple Strength", Range(0, 2)) = 0.7
         _Gloss ("Gloss", Range(8, 512)) = 160

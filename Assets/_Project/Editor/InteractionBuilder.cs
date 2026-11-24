@@ -30,7 +30,68 @@ namespace GrowingUp.EditorTools
             BuildBerries();
             BuildAdultDusk();
             BuildStory();
+            AddOutlinesAndBody();
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+        }
+
+        /// White pulsing border on everything the player can use (child things during their step, the
+        /// adult's branches and bridge logs on the way back) + the dark player body. Safe to run again.
+        [MenuItem("Growing Up/Add Outlines + Player Body")]
+        public static void AddOutlinesAndBody()
+        {
+            var mat = OutlineMat();
+            foreach (var old in Object.FindObjectsByType<InteractOutline>(FindObjectsInactive.Include))
+                Object.DestroyImmediate(old);
+            int n = 0;
+            foreach (var ch in Object.FindObjectsByType<ChildHighlight>(FindObjectsInactive.Include))
+            {
+                if (ch.GetComponentInChildren<MeshRenderer>(true) == null) continue;
+                var o = ch.gameObject.AddComponent<InteractOutline>();
+                o.outlineMaterial = mat; o.forAge = InteractOutline.Who.Child;
+                o.onlyDuringStep = ch.onlyDuringStep; o.step = ch.step;
+                o.item = ch.item != null ? ch.item : ch.GetComponent<GrabbableItem>();
+                o.dandelion = ch.dandelion != null ? ch.dandelion : ch.GetComponentInParent<Dandelion>();
+                n++;
+            }
+            foreach (var bp in Object.FindObjectsByType<BranchPull>(FindObjectsInactive.Include))
+            {
+                var o = bp.gameObject.AddComponent<InteractOutline>();
+                o.outlineMaterial = mat; o.forAge = InteractOutline.Who.Adult; o.onlyDuringStep = true; o.step = StoryStep.AdultReturn;
+                n++;
+            }
+            foreach (var rb in Object.FindObjectsByType<RiverBridge>(FindObjectsInactive.Include))
+                if (rb.logs != null)
+                    foreach (var log in rb.logs)
+                    {
+                        if (log == null) continue;
+                        var o = log.gameObject.AddComponent<InteractOutline>();
+                        o.outlineMaterial = mat; o.forAge = InteractOutline.Who.Adult; o.onlyDuringStep = true; o.step = StoryStep.AdultReturn;
+                        o.item = log; o.showDistance = 8f;
+                        n++;
+                    }
+
+            // player body: lives on the age controller's object (part of the player, never the world)
+            var age = Object.FindAnyObjectByType<AgeController>();
+            if (age != null)
+            {
+                var body = age.GetComponent<BodyFigure>();
+                if (body == null) body = age.gameObject.AddComponent<BodyFigure>();
+                body.material = WorldBuilder.Mat("M_PlayerBody", new Color(0.035f, 0.035f, 0.04f), 0.15f);
+            }
+            Debug.Log("[GrowingUp] Interact outlines on " + n + " objects; player body " + (age != null ? "added" : "NOT added (no AgeController)") + ".");
+            EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+        }
+
+        static Material OutlineMat()
+        {
+            const string p = "Assets/_Project/Materials/M_InteractOutline.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(p);
+            if (m == null) { m = new Material(Shader.Find("GrowingUp/InteractOutline")); AssetDatabase.CreateAsset(m, p); }
+            m.shader = Shader.Find("GrowingUp/InteractOutline");
+            m.SetColor("_Color", Color.white); m.SetFloat("_Period", 1f); m.SetFloat("_MinAlpha", 0.15f);
+            m.enableInstancing = true;
+            EditorUtility.SetDirty(m);
+            return m;
         }
 
         // ---------------------------------------------------------------- common
@@ -260,14 +321,20 @@ namespace GrowingUp.EditorTools
                         edge += r * R(1.1f, 1.5f);
                     }
 
-            // rocks scattered along the way (pushable): low, medium, small
+            // TWO rocks along the way (pushable), small and flat-topped so the 60 cm child can stand on them:
+            // low (top 0.17 m) then high (top 0.31 m) -> log top ~0.48 m. Child jump 0.3 m covers every step.
             var scrape = Sfx(root, "SFX_RockScrape", ProceduralAudio.Kind.Scrape, 0.5f, Vector3.zero, 6f);
-            Vector3[] sizes = { new Vector3(0.34f, 0.24f, 0.3f), new Vector3(0.42f, 0.34f, 0.36f), new Vector3(0.28f, 0.16f, 0.26f) }; // tops: 0.24 / 0.34 / 0.16 m (log top ~0.48, child jump 0.3)
-            Vector3[] spots = { WorldBuilder.OnPath(2.0f, 0.5f), WorldBuilder.OnPath(3.1f, -0.6f), WorldBuilder.OnPath(1.15f, -0.5f) };
-            var rocks = new PushableRock[3];
-            for (int i = 0; i < 3; i++)
+            Vector3[] sizes = { new Vector3(0.3f, 0.17f, 0.27f), new Vector3(0.3f, 0.31f, 0.27f) };
+            Vector3[] spots = { WorldBuilder.OnPath(2.0f, 0.5f), WorldBuilder.OnPath(3.1f, -0.6f) };
+            var rocks = new PushableRock[2];
+            for (int i = 0; i < 2; i++)
             {
                 var go = WorldBuilder.PlaceHDRock(root, "PushRock_" + i + " (push me)", spots[i], R(0, 360), sizes[i], i + 1, true, i == 1);
+                // flat top to stand on: a box collider (slightly inset) instead of the rounded hull
+                foreach (var mc in go.GetComponents<MeshCollider>()) Object.DestroyImmediate(mc);
+                var box = go.AddComponent<BoxCollider>();
+                var mb = go.GetComponent<MeshFilter>().sharedMesh.bounds;
+                box.center = mb.center; box.size = new Vector3(mb.size.x * 0.9f, mb.size.y, mb.size.z * 0.9f);
                 var item = MakeGrabbable(go, 8f, false, 0.07f);
                 var so = new SerializedObject(item.GetComponent<Grabbable>());
                 so.FindProperty("_throwWhenUnselected").boolValue = false;
@@ -277,10 +344,10 @@ namespace GrowingUp.EditorTools
                 rocks[i] = pr;
                 Highlight(go.transform, new Vector3(0f, 0.5f, 0f), Mathf.Max(sizes[i].x, sizes[i].z) * 0.6f, StoryStep.Log, null);
             }
-            // staircase spots for the debug skip: medium rock against the log, low rock in front of it
-            var stairs = new Transform[3];
-            Vector3[] st = { new Vector3(px + 0.05f, 0f, lz - 0.84f), new Vector3(px + 0.05f, 0f, lz - 0.46f), new Vector3(px + 0.5f, 0f, lz - 1.0f) };
-            for (int i = 0; i < 3; i++)
+            // staircase spots for the debug skip: high rock against the log, low rock in front of it
+            var stairs = new Transform[2];
+            Vector3[] st = { new Vector3(px + 0.05f, 0f, lz - 0.78f), new Vector3(px + 0.05f, 0f, lz - 0.44f) };
+            for (int i = 0; i < 2; i++)
             {
                 var t = new GameObject("StaircaseSpot_" + i).transform; t.SetParent(root, false); t.position = st[i]; t.rotation = Quaternion.Euler(0f, 90f, 0f);
                 stairs[i] = t;

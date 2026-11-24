@@ -33,7 +33,7 @@ Material:
     - _SwellHeight: 0.006
     m_Colors:
     - _DeepColor: {r: 0.06999998, g: 0.24999997, b: 0.31999996, a: 0.9}
-    - _Flow: {r: 1, g: 0, b: 0, a: 0.45}
+    - _Flow: {r: 1, g: 0, b: 0, a: 0.18}
     - _FoamColor: {r: 0.95, g: 0.96999997, b: 1, a: 1}
     - _ShallowColor: {r: 0.27999997, g: 0.54999995, b: 0.54999995, a: 0.65}
     - _SkyColor: {r: 0.55, g: 0.72, b: 0.86, a: 1}

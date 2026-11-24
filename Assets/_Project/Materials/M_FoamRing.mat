@@ -27,7 +27,7 @@ Material:
     m_Floats:
     - _Inner: 0.28
     - _Seed: 0
-    - _Speed: 1.2
+    - _Speed: 0.6
     m_Colors:
     - _FoamColor: {r: 0.95, g: 0.96999997, b: 1, a: 0.9}
   m_BuildTextureStacks: []

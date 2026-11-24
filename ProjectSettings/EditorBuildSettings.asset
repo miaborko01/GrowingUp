@@ -16,3 +16,4 @@ EditorBuildSettings:
     com.unity.xr.arfoundation.simulation_settings: {fileID: 11400000, guid: 15b031a4f9dbf4a60afdf819bb2f6f1b, type: 2}
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 0ac512a09b71e4bb5aefcafeb1729e33, type: 2}
     com.unity.xr.openxr.settings4: {fileID: 11400000, guid: a8bd8ef57406447babf2605db19ccf84, type: 2}
+    xr.sdk.mock-hmd.settings: {fileID: 11400000, guid: dc45514e922d94166811ee6ab7ef09c6, type: 2}

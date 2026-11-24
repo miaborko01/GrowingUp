@@ -17,7 +17,7 @@ namespace GrowingUp
         public Renderer waterRenderer;
         [Tooltip("How much the water rises for the adult (m). Stepping stone tops are ~0.12 m.")]
         public float riseHeight = 0.12f;
-        public float flowSpeedChild = 0.45f, flowSpeedAdult = 1.15f;
+        public float flowSpeedChild = 0.18f, flowSpeedAdult = 0.45f;
         public float rippleChild = 0.7f, rippleAdult = 1.15f;
         public float swellChild = 0.006f, swellAdult = 0.018f;
         public float foamChild = 0.12f, foamAdult = 0.2f;
