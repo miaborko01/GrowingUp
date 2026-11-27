@@ -15,7 +15,7 @@ namespace GrowingUp
         public StoryStep Step => StoryStep.Berries;
 
         public GrabbableItem[] berries;
-        public float berryRadius = 0.035f;
+        public float berryRadius = 0.015f;
         public ParticleSystem bushGlow;
         public Color berryGlow = new Color(1f, 0.25f, 0.5f);
 

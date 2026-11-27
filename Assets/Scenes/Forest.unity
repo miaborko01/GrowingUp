@@ -6873,6 +6873,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 0
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &27155998
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -24498,6 +24499,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &130139883
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -29241,6 +29243,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 0
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &171880789
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -44881,6 +44884,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &218013121
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -50250,6 +50254,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &259849889
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -50859,6 +50864,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 0
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &267099584
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -51097,8 +51103,8 @@ Transform:
   m_GameObject: {fileID: 267634578}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.974224, y: 0.35489962, z: 25.912334}
-  m_LocalScale: {x: 0.0704, y: 0.0704, z: 0.0704}
+  m_LocalPosition: {x: -1.3229537, y: 0.312, z: 25.571209}
+  m_LocalScale: {x: 0.03, y: 0.03, z: 0.03}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 661310853}
@@ -51188,6 +51194,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &267634584
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -51207,7 +51214,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.79545456
+  m_Radius: 0.8333334
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!23 &267634585
 MeshRenderer:
@@ -86063,8 +86070,8 @@ Transform:
   m_GameObject: {fileID: 457852898}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -1.3920072, y: 0.208736, z: 25.615723}
-  m_LocalScale: {x: 0.0704, y: 0.0704, z: 0.0704}
+  m_LocalPosition: {x: -1.3359537, y: 0.287, z: 25.563208}
+  m_LocalScale: {x: 0.03, y: 0.03, z: 0.03}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 244302200}
@@ -86154,6 +86161,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &457852904
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -86173,7 +86181,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.79545456
+  m_Radius: 0.8333334
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!23 &457852905
 MeshRenderer:
@@ -92272,6 +92280,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &507139276
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -94905,8 +94914,8 @@ Transform:
   m_GameObject: {fileID: 547091402}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -1.6975147, y: 0.2264577, z: 26.163275}
-  m_LocalScale: {x: 0.0704, y: 0.0704, z: 0.0704}
+  m_LocalPosition: {x: -1.3529537, y: 0.342, z: 25.575209}
+  m_LocalScale: {x: 0.03, y: 0.03, z: 0.03}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 291414201}
@@ -94996,6 +95005,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &547091408
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -95015,7 +95025,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.79545456
+  m_Radius: 0.8333334
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!23 &547091409
 MeshRenderer:
@@ -98076,8 +98086,8 @@ Transform:
   m_GameObject: {fileID: 559317723}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -1.0239694, y: 0.31752035, z: 26.215029}
-  m_LocalScale: {x: 0.0704, y: 0.0704, z: 0.0704}
+  m_LocalPosition: {x: -1.3789537, y: 0.312, z: 25.573208}
+  m_LocalScale: {x: 0.03, y: 0.03, z: 0.03}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 814222352}
@@ -98167,6 +98177,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &559317729
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -98186,7 +98197,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.79545456
+  m_Radius: 0.8333334
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!23 &559317730
 MeshRenderer:
@@ -106278,8 +106289,8 @@ Transform:
   m_GameObject: {fileID: 604505345}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -1.7320142, y: 0.25049612, z: 25.959156}
-  m_LocalScale: {x: 0.0704, y: 0.0704, z: 0.0704}
+  m_LocalPosition: {x: -1.3509537, y: 0.264, z: 25.56721}
+  m_LocalScale: {x: 0.03, y: 0.03, z: 0.03}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1534244871}
@@ -106369,6 +106380,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &604505351
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -106388,7 +106400,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.79545456
+  m_Radius: 0.8333334
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!23 &604505352
 MeshRenderer:
@@ -109181,6 +109193,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 0
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &639392591
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -119198,6 +119211,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &677798529
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -133189,6 +133203,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 0
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &785401171
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -138549,8 +138564,8 @@ Transform:
   m_GameObject: {fileID: 801088069}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -1.1042972, y: 0.32831255, z: 26.300661}
-  m_LocalScale: {x: 0.0704, y: 0.0704, z: 0.0704}
+  m_LocalPosition: {x: -1.3509537, y: 0.33, z: 25.565208}
+  m_LocalScale: {x: 0.03, y: 0.03, z: 0.03}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 988463002}
@@ -138640,6 +138655,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &801088075
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -138659,7 +138675,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.79545456
+  m_Radius: 0.8333334
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!23 &801088076
 MeshRenderer:
@@ -144812,6 +144828,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &840006479
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -168564,6 +168581,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &968325782
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -171558,6 +171576,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &973725118
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -181105,6 +181124,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 0
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &1005767559
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -235240,7 +235260,7 @@ MonoBehaviour:
   - {fileID: 1940709256}
   - {fileID: 604505350}
   - {fileID: 547091407}
-  berryRadius: 0.035
+  berryRadius: 0.015
   bushGlow: {fileID: 1242682203}
   berryGlow: {r: 1, g: 0.25, b: 0.5, a: 1}
   appearSound: {fileID: 1868289519}
@@ -247379,6 +247399,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &1333412102
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -248231,6 +248252,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &1341026918
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -249308,6 +249330,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &1358302530
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -260556,6 +260579,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &1408470766
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -284110,6 +284134,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 0
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &1527565477
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -316380,6 +316405,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &1666853319
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -348394,8 +348420,8 @@ Transform:
   m_GameObject: {fileID: 1892355924}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -1.0586047, y: 0.21836565, z: 25.737606}
-  m_LocalScale: {x: 0.0704, y: 0.0704, z: 0.0704}
+  m_LocalPosition: {x: -1.3649538, y: 0.28800002, z: 25.561209}
+  m_LocalScale: {x: 0.03, y: 0.03, z: 0.03}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 972499680}
@@ -348485,6 +348511,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &1892355930
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -348504,7 +348531,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.79545456
+  m_Radius: 0.8333334
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!23 &1892355931
 MeshRenderer:
@@ -350439,6 +350466,8 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  fadeStart: 0.12
+  maxHeadSeparation: 0.3
 --- !u!1 &1910314034
 GameObject:
   m_ObjectHideFlags: 0
@@ -357136,8 +357165,8 @@ Transform:
   m_GameObject: {fileID: 1940709251}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -1.5366805, y: 0.23994558, z: 25.661572}
-  m_LocalScale: {x: 0.0704, y: 0.0704, z: 0.0704}
+  m_LocalPosition: {x: -1.3509537, y: 0.31, z: 25.54321}
+  m_LocalScale: {x: 0.03, y: 0.03, z: 0.03}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 392753251}
@@ -357227,6 +357256,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &1940709257
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -357246,7 +357276,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.79545456
+  m_Radius: 0.8333334
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!23 &1940709258
 MeshRenderer:
@@ -392564,6 +392594,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &2114718400
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -399734,6 +399765,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 0
   killY: -2
+  ghostWhileHeld: 1
 --- !u!135 &2145335785
 SphereCollider:
   m_ObjectHideFlags: 0

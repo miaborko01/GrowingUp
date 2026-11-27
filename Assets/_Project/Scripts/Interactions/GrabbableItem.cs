@@ -34,9 +34,29 @@ namespace GrowingUp
             if (planted) Body.constraints = RigidbodyConstraints.FreezeAll;
         }
 
+        [Tooltip("While held, the object doesn't push the player's own body (a berry or dandelion at the mouth, a rock being dragged).")]
+        public bool ghostWhileHeld = true;
+        /// Layer the player's body ignores (same as RiverBridge.CarriedLayer).
+        public const int HeldLayer = 4;
+        GameObject[] _solidObjs; int[] _solidLayers; bool _ghost;
+
+        void SetGhost(bool on)
+        {
+            if (_solidObjs == null)
+            {
+                var list = new System.Collections.Generic.List<GameObject>();
+                foreach (var c in GetComponentsInChildren<Collider>(true)) if (!c.isTrigger && !list.Contains(c.gameObject)) list.Add(c.gameObject);
+                _solidObjs = list.ToArray(); _solidLayers = new int[_solidObjs.Length];
+                for (int i = 0; i < _solidObjs.Length; i++) _solidLayers[i] = _solidObjs[i].layer;
+            }
+            _ghost = on;
+            for (int i = 0; i < _solidObjs.Length; i++) if (_solidObjs[i] != null) _solidObjs[i].layer = on ? HeldLayer : _solidLayers[i];
+        }
+
         void Update()
         {
-            if (Locked) return;
+            if (ghostWhileHeld && !Locked && IsHeld != _ghost) SetGhost(IsHeld);
+            if (Locked) { if (_ghost) SetGhost(false); return; }
             if (IsHeld && !WasEverGrabbed)
             {
                 WasEverGrabbed = true;
@@ -70,6 +90,7 @@ namespace GrowingUp
             gameObject.SetActive(false);
         }
 
+        /// Remembered layers are restored when let go (bridge logs handle their own layer).
         public void SetGrabEnabled(bool on)
         {
             foreach (var mb in GetComponentsInChildren<MonoBehaviour>(true))

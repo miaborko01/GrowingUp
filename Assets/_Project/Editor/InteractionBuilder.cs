@@ -663,17 +663,15 @@ namespace GrowingUp.EditorTools
             var items = new GrabbableItem[8];
             for (int i = 0; i < items.Length; i++)
             {
-                // all around the bush, a bit more on the side facing the path, at child mouth/hand height
-                float yaw = 180f + (i - items.Length * 0.5f) * 38f + R(-12f, 12f);
-                float h = R(0.16f, 0.42f);
-                var dir = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
-                float rad = 0.34f * Mathf.Sqrt(Mathf.Max(0.2f, 1f - Mathf.Pow((h - 0.25f) / 0.42f, 2)));
-                var p = c + dir * (rad + 0.05f) + Vector3.up * (h + 0.01f); // on the surface of the leaves, not inside
-                var berry = WorldBuilder.Prim(PrimitiveType.Sphere, "GlowBerry_" + i + " (eat me)", root, p, Vector3.one * 0.07f, berryMat, true);
+                // one small bunch (like currants), on the front of the bush facing the path, at child hand height
+                Vector3[] bunch = { new Vector3(0,0.03f,0), new Vector3(-0.028f,0.012f,0.008f), new Vector3(0.028f,0.012f,0.006f), new Vector3(-0.014f,-0.012f,-0.004f),
+                                    new Vector3(0.015f,-0.013f,-0.002f), new Vector3(0,0.01f,-0.022f), new Vector3(0,-0.036f,0.002f), new Vector3(-0.002f,0.042f,0.01f) };
+                var p = c + new Vector3(0f, 0.30f, -0.43f) + bunch[i % bunch.Length];
+                var berry = WorldBuilder.Prim(PrimitiveType.Sphere, "GlowBerry_" + i + " (eat me)", root, p, Vector3.one * 0.03f, berryMat, true);
                 WorldBuilder.Prim(PrimitiveType.Sphere, "Leaf", berry.transform, new Vector3(0.25f, 0.55f, 0f), new Vector3(0.6f, 0.12f, 0.35f), leafM, false,
                     Quaternion.Euler(0, 0, 25f), true);
-                items[i] = MakeGrabbable(berry, 0.01f, true, 0.035f);
-                Highlight(berry.transform, Vector3.zero, 0.035f, StoryStep.Berries, items[i]);
+                items[i] = MakeGrabbable(berry, 0.01f, true, 0.02f);
+                Highlight(berry.transform, Vector3.zero, 0.02f, StoryStep.Berries, items[i]);
             }
 
             var glow = new GameObject("BushGlow (sparkles)"); glow.transform.SetParent(root, false);

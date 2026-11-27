@@ -30,12 +30,26 @@ namespace GrowingUp
         [Tooltip("FOV (deg) of the see-through hole by how deep the head is in the wall (m, adult size).")]
         public AnimationCurve fovByDepth = AnimationCurve.Linear(0f, 120f, 0.25f, 30f);
 
+        [Header("Real head walking past a blocked body (log, rocks)")]
+        [Tooltip("Start fading when the real head is this far (m, adult size) sideways from the body.")]
+        public float fadeStart = 0.12f;
+        [Tooltip("The real head can't get further than this (m, adult size) from the body: the view is held back.")]
+        public float maxHeadSeparation = 0.3f;
+
         readonly RaycastHit[] _hits = new RaycastHit[6];
 
         void Start()
         {
             if (metaVersion != null) metaVersion.enabled = false;
             if (tunneling != null) { tunneling.enabled = false; tunneling.UserFOV = 360f; }
+        }
+
+        /// Leafy bushes: putting your head into them is fine (berry bush, tunnel, hedges).
+        static bool IsSoft(Transform t)
+        {
+            for (int i = 0; t != null && i < 4; i++, t = t.parent)
+                if (t.name.Contains("Bush") || t.name.Contains("Hedge") || t.name.Contains("Thicket")) return true;
+            return false;
         }
 
         void LateUpdate()
@@ -56,17 +70,39 @@ namespace GrowingUp
                 {
                     var c = _hits[i].collider;
                     if (c == null || c.CompareTag("Player") || c.GetComponent<Renderer>() == null && c.GetComponentInChildren<Renderer>() == null) continue;
+                    if (c.GetComponentInParent<GrabbableItem>() != null || IsSoft(c.transform)) continue; // things in your hands, leafy bushes
                     float d = Mathf.Max(0f, length - _hits[i].distance);
                     if (!blocked || d > depth) depth = d;
                     blocked = true;
                 }
             }
 
-            if (!blocked) { tunneling.enabled = false; tunneling.UserFOV = 360f; return; }
+            // walking/leaning with the real body past something that stops the body (the head is higher
+            // than the log, so no ray hits it): fade out, and never let the view get past the body
+            float fov = blocked ? fovByDepth.Evaluate(depth / s) : 360f;
+            Vector3 h = trackedHead.position - logicalHead.position; h.y = 0f;
+            float sep = h.magnitude, maxSep = maxHeadSeparation * s;
+            var age = AgeController.Instance;
+            if (sep > maxSep && age != null && age.cameraRig != null && age.character != null && !age.IsTransitioning)
+            {
+                Transform rig = age.cameraRig.transform, body = age.character.transform;
+                Vector3 keep = body.position;
+                rig.position -= h / sep * (sep - maxSep);
+                body.position = keep;
+                sep = maxSep;
+            }
+            if (sep > fadeStart * s)
+            {
+                float k = Mathf.InverseLerp(fadeStart * s, maxSep, sep);
+                fov = Mathf.Min(fov, Mathf.Lerp(150f, 20f, k));
+                if (!blocked) dir = h;
+            }
+
+            if (fov >= 360f) { tunneling.enabled = false; tunneling.UserFOV = 360f; return; }
             tunneling.enabled = true;
             tunneling.UseAimingTarget = true;
             tunneling.AimingDirection = -dir.normalized;
-            tunneling.UserFOV = fovByDepth.Evaluate(depth / s);
+            tunneling.UserFOV = fov;
         }
     }
 }
