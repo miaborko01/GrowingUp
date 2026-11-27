@@ -28,7 +28,12 @@ namespace GrowingUp
             if (Blown || head == null || item == null || !item.WasEverGrabbed) return;
             var age = AgeController.Instance;
             if (age != null && age.CurrentAge != Age.Child) return; // no magic for the adult
-            if (item.IsHeld && MouthZone.HeldAtMouth(this, head.position, puffRadius)) Blow();
+            bool simBlow = false;
+#if UNITY_EDITOR
+            // Simulator / editor testing only (not in the headset build): holding the dandelion for 2 s blows it.
+            simBlow = item.HeldSeconds > 2f;
+#endif
+            if (item.IsHeld && (simBlow || MouthZone.HeldAtMouth(this, head.position, puffRadius))) Blow();
         }
 
         /// Blow the seeds away (also callable from a future microphone/breath detector).

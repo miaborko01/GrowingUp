@@ -23,6 +23,8 @@ namespace GrowingUp
         public bool IsHeld => Grabbable != null && Grabbable.SelectingPointsCount > 0;
         public bool WasEverGrabbed { get; private set; }
         public bool Locked { get; private set; }
+        /// How long it has been held without letting go (s).
+        public float HeldSeconds { get; private set; }
 
         Vector3 _startPos; Quaternion _startRot;
 
@@ -35,7 +37,7 @@ namespace GrowingUp
         }
 
         [Tooltip("While held, the object doesn't push the player's own body (a berry or dandelion at the mouth, a rock being dragged).")]
-        public bool ghostWhileHeld = true;
+        public bool ghostWhileHeld = false; // not used any more (see Update)
         /// Layer the player's body ignores (same as RiverBridge.CarriedLayer).
         public const int HeldLayer = 4;
         GameObject[] _solidObjs; int[] _solidLayers; bool _ghost;
@@ -55,8 +57,10 @@ namespace GrowingUp
 
         void Update()
         {
-            if (ghostWhileHeld && !Locked && IsHeld != _ghost) SetGhost(IsHeld);
-            if (Locked) { if (_ghost) SetGhost(false); return; }
+            // (switching layers while held made Meta's grab drop the object, so held objects stay as they are)
+            if (_ghost) SetGhost(false);
+            if (Locked) return;
+            HeldSeconds = IsHeld ? HeldSeconds + Time.deltaTime : 0f;
             if (IsHeld && !WasEverGrabbed)
             {
                 WasEverGrabbed = true;

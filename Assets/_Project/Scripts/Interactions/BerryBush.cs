@@ -17,7 +17,9 @@ namespace GrowingUp
         public GrabbableItem[] berries;
         public float berryRadius = 0.015f;
         public ParticleSystem bushGlow;
-        public Color berryGlow = new Color(1f, 0.25f, 0.5f);
+        public Color berryGlow = new Color(1f, 0.35f, 0.5f);
+        [Tooltip("Strength of the berries' natural glow (child only).")]
+        public float naturalGlow = 1.3f;
 
         [Header("Placeholder sounds")]
         public AudioSource appearSound; // SFX_BerriesAppear
@@ -99,7 +101,7 @@ namespace GrowingUp
                 if (d.sqrMagnitude > revealDistance * revealDistance) return;
                 Reveal(true);
             }
-            float k = 2.6f + 1.4f * Mathf.Sin(Time.time * 2.5f);
+            float k = naturalGlow * (0.85f + 0.15f * Mathf.Sin(Time.time * 1.6f)); // soft, steady glow with a slow breath
             var ageC = AgeController.Instance;
             if (ageC != null) k *= 1f - ageC.Blend; // the glow is the child's magic: gone for the adult
             foreach (var b in berries)
@@ -116,7 +118,13 @@ namespace GrowingUp
             foreach (var b in berries)
             {
                 if (b == null || b.Locked || !b.gameObject.activeInHierarchy) continue;
-                if (MouthZone.IsAtMouth(b.transform.position, berryRadius)) { Eat(b); break; }
+                bool simEat = false;
+#if UNITY_EDITOR
+                // Simulator / editor testing only (not in the headset build): bringing a berry to your mouth is hard
+                // with a keyboard, so holding a berry for 2 seconds eats it.
+                simEat = b.HeldSeconds > 2f;
+#endif
+                if (MouthZone.IsAtMouth(b.transform.position, berryRadius) || simEat) { Eat(b); break; }
             }
         }
 

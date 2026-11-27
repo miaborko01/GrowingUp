@@ -5,3 +5,12 @@ This work is based on "Stylized Mushrooms - Low Poly" (https://sketchfab.com/3d-
 
 Teddy bear (Assets/teddybear_toy.glb)
 Source and license: TODO - add the author and license from where it was downloaded.
+
+Low Poly Flowers (Assets/Emilulz_Assets, by Emilulz)
+Source and license: TODO - add where it was downloaded from and its license.
+
+Dandelion model (Assets/dandelion.glb)
+Source and license: TODO - add where it was downloaded from and its license.
+
+Berry model (Assets/berry.glb)
+Source and license: TODO - add where it was downloaded from and its license.

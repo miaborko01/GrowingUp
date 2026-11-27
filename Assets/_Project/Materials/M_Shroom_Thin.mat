@@ -61,7 +61,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _EmissionMap:
-        m_Texture: {fileID: 2800000, guid: 14d57c0d409614b7ba7ea45998c977dd, type: 3}
+        m_Texture: {fileID: 2800000, guid: d1a635a8701134d4c93cd1af8001e995, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:

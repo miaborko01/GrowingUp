@@ -30,28 +30,7 @@ namespace GrowingUp
         [Tooltip("FOV (deg) of the see-through hole by how deep the head is in the wall (m, adult size).")]
         public AnimationCurve fovByDepth = AnimationCurve.Linear(0f, 120f, 0.25f, 30f);
 
-        [Header("Real head walking past a blocked body (log, rocks)")]
-        [Tooltip("Fade the view (tunneling) at all? Off = just block: the view is held back at the body, no black screen.")]
-        public bool useFade = false;
-        [Tooltip("Start fading when the real head is this far (m, adult size) sideways from the body (only with useFade).")]
-        public float fadeStart = 0.12f;
-        [Tooltip("The real head can't get further than this (m, adult size) from the body: the view is held back.")]
-        public float maxHeadSeparation = 0.12f;
-
         readonly RaycastHit[] _hits = new RaycastHit[6];
-        Vector3 _lastBody; bool _hasLastBody;
-
-        /// Is the body's capsule blocked by something solid in this (horizontal) direction?
-        static bool BodyBlockedToward(AgeController age, Vector3 dir, float dist)
-        {
-            var cc = age.character;
-            float r = cc.Radius * 0.95f;
-            Vector3 c = cc.Pose.position;
-            float half = Mathf.Max(0f, cc.Height * 0.5f - r);
-            Vector3 top = c + Vector3.up * half, bottom = c + Vector3.down * half + Vector3.up * cc.MaxStep;
-            if (Vector3.Distance(top, bottom) < 0.001f) bottom = top - Vector3.up * 0.001f;
-            return Physics.CapsuleCast(top, bottom, r, dir, dist + 0.02f, cc.LayerMask, QueryTriggerInteraction.Ignore);
-        }
 
         void Start()
         {
@@ -92,42 +71,11 @@ namespace GrowingUp
                 }
             }
 
-            // walking/leaning with the real body past something that stops the body (the head is higher
-            // than the log, so no ray hits it): fade out, and never let the view get past the body
-            float fov = blocked ? fovByDepth.Evaluate(depth / s) : 360f;
-            Vector3 h = trackedHead.position - logicalHead.position; h.y = 0f;
-            float sep = h.magnitude, maxSep = maxHeadSeparation * s;
-            var age = AgeController.Instance;
-            // only when the body is really stuck: it isn't moving (no thumbstick walk / jump this frame)
-            // and something solid is between the body and where the real head went
-            bool bodyStill = false;
-            if (age != null && age.character != null)
-            {
-                Vector3 bp = age.character.Pose.position;
-                bodyStill = _hasLastBody && (bp - _lastBody).sqrMagnitude < (0.004f * s) * (0.004f * s) && age.character.IsGrounded;
-                _lastBody = bp; _hasLastBody = true;
-            }
-            if (sep > maxSep && bodyStill && age.cameraRig != null && !age.IsTransitioning && BodyBlockedToward(age, h / sep, sep))
-            {
-                Transform rig = age.cameraRig.transform, body = age.character.transform;
-                Vector3 keep = body.position;
-                rig.position -= h / sep * (sep - maxSep);
-                body.position = keep;
-                sep = maxSep;
-            }
-            if (!useFade) { tunneling.enabled = false; tunneling.UserFOV = 360f; return; }
-            if (sep > fadeStart * s)
-            {
-                float k = Mathf.InverseLerp(fadeStart * s, maxSep, sep);
-                fov = Mathf.Min(fov, Mathf.Lerp(150f, 20f, k));
-                if (!blocked) dir = h;
-            }
-
-            if (fov >= 360f) { tunneling.enabled = false; tunneling.UserFOV = 360f; return; }
+            if (!blocked) { tunneling.enabled = false; tunneling.UserFOV = 360f; return; }
             tunneling.enabled = true;
             tunneling.UseAimingTarget = true;
             tunneling.AimingDirection = -dir.normalized;
-            tunneling.UserFOV = fov;
+            tunneling.UserFOV = fovByDepth.Evaluate(depth / s);
         }
     }
 }

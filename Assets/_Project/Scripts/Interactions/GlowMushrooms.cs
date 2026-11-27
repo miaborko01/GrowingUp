@@ -96,7 +96,7 @@ namespace GrowingUp
                 float k = Mathf.MoveTowards(s.lit, target, Time.deltaTime / (target > s.lit ? 0.12f : 0.8f));
                 s.lit = k;
                 float pulse = 1f + 0.15f * Mathf.Sin(now * 9f);
-                float idle = idleIntensity * magic * (0.55f + 0.45f * Mathf.Sin(now * w + s.phase));
+                float idle = idleIntensity * magic * (0.8f + 0.2f * Mathf.Sin(now * w + s.phase)); // steady, natural glow with a slow, small breath
                 Color col = s.tint * idle;
                 if (k > 0f) col = Color.Lerp(col, glowColor * (intensity * pulse), k);
                 if (magic <= 0f && k <= 0f && s.lit <= 0f && s.until < now - 2f) { if (s.phase >= 0f) { s.phase = -1f; Apply(s, Color.black); } continue; }
