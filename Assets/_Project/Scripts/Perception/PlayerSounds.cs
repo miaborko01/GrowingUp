@@ -21,11 +21,11 @@ namespace GrowingUp
         [Tooltip("Stride length at adult size (m); scaled by the body (child takes small steps).")]
         public float adultStride = 0.75f;
         public float childStride = 0.32f;
-        public float stepVolume = 0.5f;
+        public float stepVolume = 0.9f;
 
         [Header("Bush (crawl / rustle zone, world)")]
         public float bushZMin = 18.3f, bushZMax = 21.7f, bushX = 0f, bushHalfWidth = 0.9f;
-        public float crawlVolume = 0.7f;
+        public float crawlVolume = 1f;
 
         float _dist;
         Vector3 _last;
@@ -65,7 +65,7 @@ namespace GrowingUp
                 {
                     _dist = 0f;
                     if (!OnStone(feet))
-                        Play(footstep, stepVolume * Mathf.Lerp(0.7f, 1f, age.Blend), Random.Range(0.9f, 1.1f) * Mathf.Lerp(1.3f, 0.85f, age.Blend));
+                        Play(footstep, stepVolume * Mathf.Lerp(0.85f, 1f, age.Blend), Random.Range(0.9f, 1.1f) * Mathf.Lerp(1.3f, 0.85f, age.Blend));
                 }
             }
 

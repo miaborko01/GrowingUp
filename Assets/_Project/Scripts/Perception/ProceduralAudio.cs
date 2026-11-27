@@ -111,6 +111,12 @@ namespace GrowingUp
             }
             if (loop && kind != Kind.ChildMusic) d = MakeSeamless(d, (int)(Rate * 0.5f));
             Normalize(d, kind == Kind.Birds ? 0.6f : 0.8f);
+            if (kind == Kind.Step || kind == Kind.Crawl || kind == Kind.Hop || kind == Kind.Rustle)
+            {
+                // gentle compression: raises the average loudness (these are short / noisy and sounded too quiet)
+                float drive = kind == Kind.Crawl ? 4f : 2.5f, norm = (float)System.Math.Tanh(drive);
+                for (int i = 0; i < d.Length; i++) d[i] = (float)System.Math.Tanh(d[i] * drive) / norm * 0.85f;
+            }
             var clip = AudioClip.Create("Procedural_" + kind + "_" + seed, d.Length, 1, Rate, false);
             clip.SetData(d, 0);
             return clip;
@@ -509,16 +515,17 @@ namespace GrowingUp
 
         static float[] Step(System.Random r)
         {
-            // soft footstep on dirt and grass: low thump + a short crunch of grass
-            int n = (int)(0.22f * Rate); var d = new float[n]; float lp = 0f, lp2 = 0f, ph = 0f;
+            // footstep on dirt, grass and dry leaves: a soft thud plus a crisp crunch you can hear on any speaker
+            int n = (int)(0.28f * Rate); var d = new float[n]; float ph = 0f, hp = 0f, prev = 0f, bp = 0f;
             for (int k = 0; k < n; k++)
             {
                 float t = (float)k / n;
-                lp += (Noise(r) - lp) * 0.08f; lp2 += (Noise(r) - lp2) * 0.45f;
-                ph += (70f - 30f * t) / Rate;
-                float thump = Mathf.Sin(2f * Mathf.PI * ph) * Mathf.Exp(-t * 18f);
-                float crunch = (lp * 1.6f + lp2 * 0.35f) * Mathf.Exp(-t * 9f) * Mathf.Clamp01(t * 30f);
-                d[k] = thump * 0.7f + crunch;
+                ph += (110f - 50f * t) / Rate;
+                float thud = Mathf.Sin(2f * Mathf.PI * ph) * Mathf.Exp(-t * 25f) * 0.6f;
+                float x = Noise(r); hp = 0.7f * (hp + x - prev); prev = x; bp += (hp - bp) * 0.55f;
+                float grains = (Rnd(r) < 0.06f ? 1f : 0.35f);
+                float crunch = bp * grains * Mathf.Clamp01(t * 40f) * Mathf.Exp(-t * 7f) * 1.4f;
+                d[k] = thud + crunch;
             }
             return d;
         }
@@ -549,8 +556,8 @@ namespace GrowingUp
                 float t = (float)k / Rate;
                 float x = Noise(r); hp = 0.8f * (hp + x - prev); prev = x; lp += (hp - lp) * 0.35f;
                 float beat = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(t * Mathf.PI * 2.4f)), 3f);
-                float crackle = Rnd(r) < 0.004f ? Noise(r) * 2f : 0f;
-                d[k] = (lp * (0.25f + beat) + crackle * beat) * 0.8f;
+                float crackle = Rnd(r) < 0.01f ? Noise(r) * 0.6f : 0f;
+                d[k] = (lp * (0.35f + beat) + crackle * beat) * 0.8f;
             }
             return d;
         }
