@@ -15,7 +15,7 @@ namespace GrowingUp
         public StoryStep Step => StoryStep.Berries;
 
         public GrabbableItem[] berries;
-        public float berryRadius = 0.022f;
+        public float berryRadius = 0.035f;
         public ParticleSystem bushGlow;
         public Color berryGlow = new Color(1f, 0.25f, 0.5f);
 
@@ -50,6 +50,13 @@ namespace GrowingUp
 
         void OnStep(StoryStep s) { if (s >= StoryStep.Berries && !Revealed) Reveal(s == StoryStep.Berries); }
 
+        Vector3 BushCenter()
+        {
+            Vector3 c = Vector3.zero; int n = 0;
+            foreach (var b in berries) if (b != null) { c += b.transform.position; n++; }
+            return n > 0 ? c / n : transform.position;
+        }
+
         void Reveal(bool withFx)
         {
             Revealed = true;
@@ -79,9 +86,19 @@ namespace GrowingUp
             }
         }
 
+        [Tooltip("Berries also appear when the child comes this close to the bush (m), even if the story is behind.")]
+        public float revealDistance = 5f;
+
         void Update()
         {
-            if (!Revealed) return;
+            if (!Revealed)
+            {
+                var a = AgeController.Instance;
+                if (a == null || a.Head == null || a.CurrentAge != Age.Child) return;
+                Vector3 d = a.Head.position - BushCenter(); d.y = 0f;
+                if (d.sqrMagnitude > revealDistance * revealDistance) return;
+                Reveal(true);
+            }
             float k = 2.6f + 1.4f * Mathf.Sin(Time.time * 2.5f);
             var ageC = AgeController.Instance;
             if (ageC != null) k *= 1f - ageC.Blend; // the glow is the child's magic: gone for the adult
@@ -94,7 +111,8 @@ namespace GrowingUp
 
             if (Eaten) return;
             var story = StoryManager.Instance;
-            if (story == null || !story.Is(StoryStep.Berries)) return;
+            if (story == null || !story.IsOrBefore(StoryStep.Berries)) return;
+            if (ageC != null && (ageC.CurrentAge != Age.Child || ageC.IsTransitioning)) return;
             foreach (var b in berries)
             {
                 if (b == null || b.Locked || !b.gameObject.activeInHierarchy) continue;

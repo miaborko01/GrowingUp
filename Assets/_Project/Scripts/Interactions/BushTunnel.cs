@@ -54,7 +54,7 @@ namespace GrowingUp
             Vector3 feet = cc.Pose.position + Vector3.down * (cc.Height * 0.5f);
 
             var story = StoryManager.Instance;
-            if (!Passed && story != null && story.Is(StoryStep.BushTunnel) && feet.z > exitZ + 0.2f && Mathf.Abs(feet.x - pathX) < 2f)
+            if (!Passed && story != null && story.IsOrBefore(StoryStep.BushTunnel) && feet.z > exitZ + 0.2f && Mathf.Abs(feet.x - pathX) < 2f)
             {
                 Passed = true;
                 story.Complete(StoryStep.BushTunnel);

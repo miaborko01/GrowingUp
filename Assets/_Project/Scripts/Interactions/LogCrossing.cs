@@ -28,7 +28,7 @@ namespace GrowingUp
             if (Crossed) return;
             var story = StoryManager.Instance;
             var age = AgeController.Instance;
-            if (story == null || age == null || age.character == null || !story.Is(StoryStep.Log)) return;
+            if (story == null || age == null || age.character == null || !story.IsOrBefore(StoryStep.Log)) return;
             var cc = age.character;
             Vector3 feet = cc.Pose.position + Vector3.down * (cc.Height * 0.5f);
             if (feet.z > logZ + logRadius + 0.15f)

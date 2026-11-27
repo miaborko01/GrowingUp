@@ -668,8 +668,8 @@ namespace GrowingUp.EditorTools
                 float h = R(0.16f, 0.42f);
                 var dir = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
                 float rad = 0.34f * Mathf.Sqrt(Mathf.Max(0.2f, 1f - Mathf.Pow((h - 0.25f) / 0.42f, 2)));
-                var p = c + dir * rad + Vector3.up * h;
-                var berry = WorldBuilder.Prim(PrimitiveType.Sphere, "GlowBerry_" + i + " (eat me)", root, p, Vector3.one * 0.044f, berryMat, true);
+                var p = c + dir * (rad + 0.05f) + Vector3.up * (h + 0.01f); // on the surface of the leaves, not inside
+                var berry = WorldBuilder.Prim(PrimitiveType.Sphere, "GlowBerry_" + i + " (eat me)", root, p, Vector3.one * 0.07f, berryMat, true);
                 WorldBuilder.Prim(PrimitiveType.Sphere, "Leaf", berry.transform, new Vector3(0.25f, 0.55f, 0f), new Vector3(0.6f, 0.12f, 0.35f), leafM, false,
                     Quaternion.Euler(0, 0, 25f), true);
                 items[i] = MakeGrabbable(berry, 0.01f, true, 0.035f);

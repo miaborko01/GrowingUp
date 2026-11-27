@@ -43,7 +43,7 @@ namespace GrowingUp
                 StartCoroutine(FallIn(feet));
 
             var story = StoryManager.Instance;
-            if (!Crossed && story != null && story.Is(StoryStep.River) && feet.z > riverZ + halfWidth + 0.2f && feet.y > -0.5f)
+            if (!Crossed && story != null && story.IsOrBefore(StoryStep.River) && feet.z > riverZ + halfWidth + 0.2f && feet.y > -0.5f)
             {
                 Crossed = true;
                 story.Complete(StoryStep.River);

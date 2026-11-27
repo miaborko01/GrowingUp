@@ -66,11 +66,21 @@ namespace GrowingUp
 
         public bool Is(StoryStep s) => Current == s;
         public bool Reached(StoryStep s) => Current >= s;
+        /// True while step s is the current one or still ahead (the player may physically get there early).
+        public bool IsOrBefore(StoryStep s) => Current <= s;
 
-        /// Called by an interaction when it is finished. Ignored unless it is the current step.
+        /// Called by an interaction when it is finished. If the player physically got ahead of the story
+        /// (an earlier step didn't register), the steps in between are put into their done state first,
+        /// so the story never gets stuck. Already-finished steps are ignored.
         public void Complete(StoryStep s)
         {
-            if (s != Current || Current == StoryStep.Ending) return;
+            if (s < Current || Current == StoryStep.Ending) return;
+            if (s > Current)
+            {
+                foreach (var st in _stations)
+                    if (st.Step >= Current && st.Step < s) st.ForceComplete();
+                Debug.Log("[Story] Caught up from " + Current + " to " + s);
+            }
             Current = s + 1;
             Debug.Log("[Story] " + s + " done -> " + Current);
             StepChanged?.Invoke(Current);

@@ -582,7 +582,7 @@ namespace GrowingUp.EditorTools
                 var p = new Vector3(R(-18f, 18f), 0f, R(-8f, 42f));
                 if (DistToPath(p) < 1.8f || InHouseArea(p, 0.5f) || InRiver(p, 0.4f) || InStation(p, 0.3f)) continue;
                 if (k % 3 == 0) Place(Nature + "Stump_01.prefab", g[4], p, R(0, 360), R(0.9f, 1.4f), true);
-                else if (k % 3 == 1) Place(Nature + "Branch_01.prefab", g[4], p, R(0, 360), R(1f, 2f), false);
+                else if (k % 3 == 1) Place(Nature + "Branch_01.prefab", g[4], p, R(0, 360), R(1f, 2f), true);
                 else
                 {
                     float L = R(2f, 4f), rad = R(0.16f, 0.24f);
