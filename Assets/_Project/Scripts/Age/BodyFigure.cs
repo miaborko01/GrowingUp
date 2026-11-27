@@ -19,6 +19,9 @@ namespace GrowingUp
         public float turnSpeed = 4f;
 
         Transform _root;
+        readonly System.Collections.Generic.List<(Renderer r, int slot)> _parts = new System.Collections.Generic.List<(Renderer, int)>();
+        MaterialPropertyBlock _mpb;
+        float _lastBlend = -1f;
         float _yaw;
         bool _yawInit;
 
@@ -55,6 +58,10 @@ namespace GrowingUp
             go.transform.localPosition = pos;
             go.transform.localScale = type == PrimitiveType.Capsule ? new Vector3(scale.x, scale.y, scale.z) : scale;
             var mr = go.GetComponent<MeshRenderer>();
+            int slot = n.StartsWith("Torso") || n.StartsWith("Shoulders") || n.StartsWith("UpperArm") ? 0
+                     : n.StartsWith("Hips") || n.StartsWith("Thigh") ? 1
+                     : n.StartsWith("Shin") ? 2 : n.StartsWith("Foot") ? 3 : 4;
+            _parts.Add((mr, slot));
             if (material != null) mr.sharedMaterial = material;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             mr.receiveShadows = false;
@@ -85,6 +92,23 @@ namespace GrowingUp
             float d = Mathf.DeltaAngle(_yaw, headYaw);
             if (Mathf.Abs(d) > freeTurn) _yaw += (d - Mathf.Sign(d) * freeTurn);
             _yaw = Mathf.LerpAngle(_yaw, headYaw, Time.deltaTime * turnSpeed * 0.25f);
+
+            // clothes: colourful for the child, all black for the adult (AgeSettings), blended while growing up
+            if (age.settings != null && Mathf.Abs(age.Blend - _lastBlend) > 0.002f)
+            {
+                _lastBlend = age.Blend;
+                var c = age.settings.child; var a = age.settings.adult; float b = age.Blend;
+                Color[] cols = { Color.Lerp(c.bodyTop, a.bodyTop, b), Color.Lerp(c.bodyBottom, a.bodyBottom, b),
+                                 Color.Lerp(c.bodyLegs, a.bodyLegs, b), Color.Lerp(c.bodyShoes, a.bodyShoes, b), Color.Lerp(c.bodyNeck, a.bodyNeck, b) };
+                if (_mpb == null) _mpb = new MaterialPropertyBlock();
+                foreach (var p2 in _parts)
+                {
+                    if (p2.r == null) continue;
+                    p2.r.GetPropertyBlock(_mpb);
+                    _mpb.SetColor("_BaseColor", cols[p2.slot]);
+                    p2.r.SetPropertyBlock(_mpb);
+                }
+            }
 
             Quaternion rot = Quaternion.Euler(0f, _yaw, 0f);
             Vector3 p = new Vector3(head.position.x, feetY, head.position.z) - rot * Vector3.forward * (backOffset * eye);

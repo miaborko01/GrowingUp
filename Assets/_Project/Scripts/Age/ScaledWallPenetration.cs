@@ -31,10 +31,12 @@ namespace GrowingUp
         public AnimationCurve fovByDepth = AnimationCurve.Linear(0f, 120f, 0.25f, 30f);
 
         [Header("Real head walking past a blocked body (log, rocks)")]
-        [Tooltip("Start fading when the real head is this far (m, adult size) sideways from the body.")]
+        [Tooltip("Fade the view (tunneling) at all? Off = just block: the view is held back at the body, no black screen.")]
+        public bool useFade = false;
+        [Tooltip("Start fading when the real head is this far (m, adult size) sideways from the body (only with useFade).")]
         public float fadeStart = 0.12f;
         [Tooltip("The real head can't get further than this (m, adult size) from the body: the view is held back.")]
-        public float maxHeadSeparation = 0.3f;
+        public float maxHeadSeparation = 0.12f;
 
         readonly RaycastHit[] _hits = new RaycastHit[6];
 
@@ -91,6 +93,7 @@ namespace GrowingUp
                 body.position = keep;
                 sep = maxSep;
             }
+            if (!useFade) { tunneling.enabled = false; tunneling.UserFOV = 360f; return; }
             if (sep > fadeStart * s)
             {
                 float k = Mathf.InverseLerp(fadeStart * s, maxSep, sep);

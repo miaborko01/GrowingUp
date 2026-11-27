@@ -33,6 +33,13 @@ namespace GrowingUp
         public float jumpHeight = 0f;
         [Tooltip("Highest the feet may stand above the forest floor (m): rock staircase + log, nothing higher.")]
         public float maxClimbHeight = 0.6f;
+
+        [Header("Body (the dark figure you see when looking down)")]
+        public Color bodyTop = new Color(0.035f, 0.035f, 0.04f);    // shirt, sleeves
+        public Color bodyBottom = new Color(0.035f, 0.035f, 0.04f); // trousers / shorts
+        public Color bodyLegs = new Color(0.035f, 0.035f, 0.04f);   // shins (skin or socks for the child)
+        public Color bodyShoes = new Color(0.02f, 0.02f, 0.02f);
+        public Color bodyNeck = new Color(0.035f, 0.035f, 0.04f);
         [Tooltip("Can this body teleport? The child has to walk and jump (river crossing).")]
         public bool teleportEnabled = true;
 

@@ -350466,8 +350466,9 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  useFade: 0
   fadeStart: 0.12
-  maxHeadSeparation: 0.3
+  maxHeadSeparation: 0.12
 --- !u!1 &1910314034
 GameObject:
   m_ObjectHideFlags: 0
