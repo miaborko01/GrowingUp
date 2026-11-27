@@ -16,6 +16,8 @@ namespace GrowingUp
         [Header("Swarm")]
         public ParticleSystem swarm;
         public ParticleSystem scatter;
+        [Tooltip("The 3D animated mosquitoes around the head (they follow the swarm density, scatter on a swat).")]
+        public FlyingCritters critters;
         public AudioSource buzz;
         public float rate = 26f;
         [Tooltip("Hand speed (m/s) near the face that counts as a swat.")]
@@ -65,6 +67,7 @@ namespace GrowingUp
                 if (_density > 0.01f && !swarm.isPlaying) swarm.Play();
                 if (_density <= 0.01f && swarm.isPlaying) swarm.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             }
+            if (critters != null) critters.amount = _density;
             if (buzz != null)
             {
                 // the buzz circles the ears
@@ -83,6 +86,7 @@ namespace GrowingUp
             _awayUntil = Time.time + returnSeconds;
             _density = 0f;
             if (swarm != null) swarm.Clear(true);
+            if (critters != null) critters.Scatter(hand);
             if (scatter != null)
             {
                 scatter.transform.position = hand;

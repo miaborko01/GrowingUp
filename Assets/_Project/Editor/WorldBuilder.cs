@@ -332,9 +332,11 @@ namespace GrowingUp.EditorTools
             go.transform.SetParent(parent, false);
             go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
             go.transform.localScale = Vector3.one * height;
-            // stylized mushroom pack (Camille Barral, CC-BY-4.0): red -> Small (orange), brown -> Large (violet), pale -> Thin (green)
-            string kind = style == 0 ? "Small" : style == 1 ? "Large" : "Thin";
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Mushrooms/Shroom_" + kind + ".prefab");
+            // mushroom models (mushrooms.glb): red -> Red/Crimson, brown -> Orange/Amber, pale -> Purple/Violet
+            string[][] kinds = { new[] { "Red", "Crimson" }, new[] { "Orange", "Amber" }, new[] { "Purple", "Violet" } };
+            var pick = kinds[Mathf.Clamp(style, 0, 2)];
+            string kind = pick[variant % 2];
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Mushrooms2/Shroom2_" + kind + ".prefab");
             if (prefab != null)
             {
                 var m = (GameObject)PrefabUtility.InstantiatePrefab(prefab, go.transform);

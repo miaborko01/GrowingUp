@@ -1,8 +1,5 @@
 Third-party assets used in Growing Up
 
-Stylized Mushrooms - Low Poly
-This work is based on "Stylized Mushrooms - Low Poly" (https://sketchfab.com/3d-models/stylized-mushrooms-low-poly-33e4073b371a4fbd93e65bfb16473032) by Camille Barral (https://sketchfab.com/CamilleBarral) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
-
 Teddy bear (Assets/teddybear_toy.glb)
 Source and license: TODO - add the author and license from where it was downloaded.
 
@@ -14,3 +11,15 @@ Source and license: TODO - add where it was downloaded from and its license.
 
 Berry model (Assets/berry.glb)
 Source and license: TODO - add where it was downloaded from and its license.
+
+Mushroom models (Assets/mushrooms.glb)
+Source and license: TODO - add where it was downloaded from and its license.
+
+12 Animated butterflies (Assets/12_animated_butterflies.glb)
+This work is based on "12 Animated butterflies" (https://sketchfab.com/3d-models/12-animated-butterflies-8ca3b9aa82694e6b8bc53a69b4529539) by bestgamekits (https://sketchfab.com/bestgamekits) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+Mosquito ("Комар", Assets/6d3729612cae4c608462e470cfdc6a14.glb)
+This work is based on "Комар" (https://sketchfab.com/3d-models/6d3729612cae4c608462e470cfdc6a14) by Савелий (https://sketchfab.com/Jguyfioy) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+Flying mosquito sound (Assets/freesound_community-flying-mosquito-105770.mp3)
+From freesound_community (sound 105770). License: TODO - check the license on the download page.

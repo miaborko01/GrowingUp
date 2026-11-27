@@ -28,7 +28,9 @@ namespace GrowingUp
             var mats = new HashSet<Material>(mushroomMaterials ?? new Material[0]);
             foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude))
             {
-                if (r.sharedMaterial == null || !mats.Contains(r.sharedMaterial)) continue;
+                bool match = false;
+                foreach (var m in r.sharedMaterials) if (m != null && mats.Contains(m)) { match = true; break; }
+                if (!match) continue;
                 if (r.GetComponentInParent<GlowMushrooms>() != null) continue;
                 _rends.Add(r); _phase.Add(Random.value * 6.2832f);
             }
