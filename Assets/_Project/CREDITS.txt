@@ -1,0 +1,7 @@
+Third-party assets used in Growing Up
+
+Stylized Mushrooms - Low Poly
+This work is based on "Stylized Mushrooms - Low Poly" (https://sketchfab.com/3d-models/stylized-mushrooms-low-poly-33e4073b371a4fbd93e65bfb16473032) by Camille Barral (https://sketchfab.com/CamilleBarral) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+Teddy bear (Assets/teddybear_toy.glb)
+Source and license: TODO - add the author and license from where it was downloaded.

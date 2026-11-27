@@ -332,13 +332,24 @@ namespace GrowingUp.EditorTools
             go.transform.SetParent(parent, false);
             go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
             go.transform.localScale = Vector3.one * height;
-            go.AddComponent<MeshFilter>().sharedMesh = HDShroom(style, variant);
-            go.AddComponent<MeshRenderer>().sharedMaterials = ShroomMats(style);
+            // stylized mushroom pack (Camille Barral, CC-BY-4.0): red -> Small (orange), brown -> Large (violet), pale -> Thin (green)
+            string kind = style == 0 ? "Small" : style == 1 ? "Large" : "Thin";
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Mushrooms/Shroom_" + kind + ".prefab");
+            if (prefab != null)
+            {
+                var m = (GameObject)PrefabUtility.InstantiatePrefab(prefab, go.transform);
+                m.transform.localPosition = Vector3.zero; m.transform.localRotation = Quaternion.identity; m.transform.localScale = Vector3.one;
+            }
+            else
+            {
+                go.AddComponent<MeshFilter>().sharedMesh = HDShroom(style, variant);
+                go.AddComponent<MeshRenderer>().sharedMaterials = ShroomMats(style);
+            }
             if (collider)
             {
                 // solid: the collider covers the whole cap (mushrooms are lower than the 60 cm child, so the
                 // body would otherwise slide into the cap), plus the stem below it
-                float capR = style == 1 ? 0.42f : style == 2 ? 0.22f : 0.45f;
+                float capR = style == 1 ? 0.45f : style == 2 ? 0.28f : 0.42f;
                 var cap = go.AddComponent<CapsuleCollider>();
                 cap.direction = 1; cap.radius = capR * 0.9f; cap.height = Mathf.Max(1f, capR * 1.8f); cap.center = new Vector3(0f, 0.5f, 0f);
             }

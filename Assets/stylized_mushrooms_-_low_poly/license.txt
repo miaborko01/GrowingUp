@@ -1,0 +1,11 @@
+Model Information:
+* title:	Stylized Mushrooms - Low Poly
+* source:	https://sketchfab.com/3d-models/stylized-mushrooms-low-poly-33e4073b371a4fbd93e65bfb16473032
+* author:	Camille Barral (https://sketchfab.com/CamilleBarral)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Stylized Mushrooms - Low Poly" (https://sketchfab.com/3d-models/stylized-mushrooms-low-poly-33e4073b371a4fbd93e65bfb16473032) by Camille Barral (https://sketchfab.com/CamilleBarral) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

@@ -1,0 +1,574 @@
+{
+  "accessors": [
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 374,
+      "max": [
+        6.6818037033081055,
+        11.130615234375,
+        24.36734390258789
+      ],
+      "min": [
+        -14.894915580749512,
+        -10.396468162536621,
+        1.1444091796875e-05
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "byteOffset": 4488,
+      "componentType": 5126,
+      "count": 374,
+      "max": [
+        0.9998870491981506,
+        0.9998983144760132,
+        0.9996957778930664
+      ],
+      "min": [
+        -0.999817430973053,
+        -0.9992409348487854,
+        -0.9992241263389587
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5126,
+      "count": 374,
+      "max": [
+        0.9992773532867432,
+        0.9868031144142151,
+        0.9551212191581726,
+        1.0
+      ],
+      "min": [
+        -0.9996011853218079,
+        -0.9967343807220459,
+        -0.9042262434959412,
+        1.0
+      ],
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 374,
+      "max": [
+        0.8762801289558411,
+        0.971608579158783
+      ],
+      "min": [
+        0.03333865851163864,
+        0.024886351078748703
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 0,
+      "componentType": 5125,
+      "count": 1824,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 2,
+      "byteOffset": 8976,
+      "componentType": 5126,
+      "count": 243,
+      "max": [
+        10.514209747314453,
+        0.4785904884338379,
+        13.811193466186523
+      ],
+      "min": [
+        -1.0984182357788086,
+        -11.130615234375,
+        -0.16737079620361328
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "byteOffset": 11892,
+      "componentType": 5126,
+      "count": 243,
+      "max": [
+        0.9992815852165222,
+        0.9981108903884888,
+        0.9837352633476257
+      ],
+      "min": [
+        -0.9963363409042358,
+        -0.9991450905799866,
+        -0.9960864186286926
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 3,
+      "byteOffset": 5984,
+      "componentType": 5126,
+      "count": 243,
+      "max": [
+        0.9977718591690063,
+        0.9898567795753479,
+        0.9586477875709534,
+        1.0
+      ],
+      "min": [
+        -0.9949926137924194,
+        -0.9775323271751404,
+        -0.9996201395988464,
+        1.0
+      ],
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 1,
+      "byteOffset": 2992,
+      "componentType": 5126,
+      "count": 243,
+      "max": [
+        0.9855921268463135,
+        0.9788529872894287
+      ],
+      "min": [
+        0.007586073130369186,
+        0.00447806715965271
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 0,
+      "byteOffset": 7296,
+      "componentType": 5125,
+      "count": 1104,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 2,
+      "byteOffset": 14808,
+      "componentType": 5126,
+      "count": 242,
+      "max": [
+        14.894916534423828,
+        10.263443946838379,
+        19.476757049560547
+      ],
+      "min": [
+        4.043039321899414,
+        -0.6203694343566895,
+        0.0
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "byteOffset": 17712,
+      "componentType": 5126,
+      "count": 242,
+      "max": [
+        0.999352753162384,
+        0.9982659220695496,
+        0.9977915287017822
+      ],
+      "min": [
+        -0.999449610710144,
+        -0.9990360140800476,
+        -0.9997857809066772
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 3,
+      "byteOffset": 9872,
+      "componentType": 5126,
+      "count": 242,
+      "max": [
+        0.9984056949615479,
+        0.9981982707977295,
+        0.91238933801651,
+        1.0
+      ],
+      "min": [
+        -0.9986445307731628,
+        -0.9993551969528198,
+        -0.8403137922286987,
+        1.0
+      ],
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 1,
+      "byteOffset": 4936,
+      "componentType": 5126,
+      "count": 242,
+      "max": [
+        0.9691288471221924,
+        0.8996614217758179
+      ],
+      "min": [
+        0.04690476506948471,
+        0.02263513207435608
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 0,
+      "byteOffset": 11712,
+      "componentType": 5125,
+      "count": 1056,
+      "type": "SCALAR"
+    }
+  ],
+  "asset": {
+    "extras": {
+      "author": "Camille Barral (https://sketchfab.com/CamilleBarral)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/stylized-mushrooms-low-poly-33e4073b371a4fbd93e65bfb16473032",
+      "title": "Stylized Mushrooms - Low Poly"
+    },
+    "generator": "Sketchfab-15.85.0",
+    "version": "2.0"
+  },
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 15936,
+      "name": "floatBufferViews",
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 6872,
+      "byteOffset": 15936,
+      "byteStride": 8,
+      "name": "floatBufferViews",
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 20616,
+      "byteOffset": 22808,
+      "byteStride": 12,
+      "name": "floatBufferViews",
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 13744,
+      "byteOffset": 43424,
+      "byteStride": 16,
+      "name": "floatBufferViews",
+      "target": 34962
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 57168,
+      "uri": "scene.bin"
+    }
+  ],
+  "extensionsUsed": [
+    "KHR_materials_specular"
+  ],
+  "images": [
+    {
+      "uri": "textures/M_Mushroom_Large_baseColor.png"
+    },
+    {
+      "uri": "textures/M_Mushroom_Large_metallicRoughness.png"
+    },
+    {
+      "uri": "textures/M_Mushroom_Large_normal.png"
+    },
+    {
+      "uri": "textures/M_Mushroom_Small_baseColor.png"
+    },
+    {
+      "uri": "textures/M_Mushroom_Small_metallicRoughness.png"
+    },
+    {
+      "uri": "textures/M_Mushroom_Small_normal.png"
+    },
+    {
+      "uri": "textures/M_Mushroom_Thin_baseColor.png"
+    },
+    {
+      "uri": "textures/M_Mushroom_Thin_metallicRoughness.png"
+    },
+    {
+      "uri": "textures/M_Mushroom_Thin_normal.png"
+    }
+  ],
+  "materials": [
+    {
+      "extensions": {
+        "KHR_materials_specular": {
+          "specularColorFactor": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "specularFactor": 0.4
+        }
+      },
+      "name": "M_Mushroom_Large",
+      "normalTexture": {
+        "index": 2
+      },
+      "occlusionTexture": {
+        "index": 1
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0.0,
+        "metallicRoughnessTexture": {
+          "index": 1
+        },
+        "roughnessFactor": 0.5
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "M_Mushroom_Small",
+      "normalTexture": {
+        "index": 5
+      },
+      "occlusionTexture": {
+        "index": 4
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 3
+        },
+        "metallicFactor": 0.0,
+        "metallicRoughnessTexture": {
+          "index": 4
+        },
+        "roughnessFactor": 0.5
+      }
+    },
+    {
+      "name": "M_Mushroom_Thin",
+      "normalTexture": {
+        "index": 8
+      },
+      "occlusionTexture": {
+        "index": 7
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 6
+        },
+        "metallicFactor": 0.0,
+        "metallicRoughnessTexture": {
+          "index": 7
+        },
+        "roughnessFactor": 0.5
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Demo_Sketchfab_Mushrooms_M_Mushroom_Large_0",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 1,
+            "POSITION": 0,
+            "TANGENT": 2,
+            "TEXCOORD_0": 3
+          },
+          "indices": 4,
+          "material": 0,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "Demo_Sketchfab_Mushrooms_M_Mushroom_Small_0",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 6,
+            "POSITION": 5,
+            "TANGENT": 7,
+            "TEXCOORD_0": 8
+          },
+          "indices": 9,
+          "material": 1,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "Demo_Sketchfab_Mushrooms_M_Mushroom_Thin_0",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 11,
+            "POSITION": 10,
+            "TANGENT": 12,
+            "TEXCOORD_0": 13
+          },
+          "indices": 14,
+          "material": 2,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "children": [
+        1
+      ],
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        2.220446049250313e-16,
+        -1.0,
+        0.0,
+        0.0,
+        1.0,
+        2.220446049250313e-16,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "name": "Sketchfab_model"
+    },
+    {
+      "children": [
+        2
+      ],
+      "matrix": [
+        0.009999999776482582,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.009999999776482582,
+        0.0,
+        0.0,
+        -0.009999999776482582,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "name": "Demo_Sketchfab_Mushrooms.fbx"
+    },
+    {
+      "children": [
+        3
+      ],
+      "name": "RootNode"
+    },
+    {
+      "children": [
+        4,
+        5,
+        6
+      ],
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        2.220446049250313e-16,
+        -1.0,
+        0.0,
+        0.0,
+        1.0,
+        2.220446049250313e-16,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "name": "Demo_Sketchfab_Mushrooms"
+    },
+    {
+      "mesh": 0,
+      "name": "Demo_Sketchfab_Mushrooms_M_Mushroom_Large_0"
+    },
+    {
+      "mesh": 1,
+      "name": "Demo_Sketchfab_Mushrooms_M_Mushroom_Small_0"
+    },
+    {
+      "mesh": 2,
+      "name": "Demo_Sketchfab_Mushrooms_M_Mushroom_Thin_0"
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987,
+      "wrapS": 10497,
+      "wrapT": 10497
+    }
+  ],
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Sketchfab_Scene",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    },
+    {
+      "sampler": 0,
+      "source": 3
+    },
+    {
+      "sampler": 0,
+      "source": 4
+    },
+    {
+      "sampler": 0,
+      "source": 5
+    },
+    {
+      "sampler": 0,
+      "source": 6
+    },
+    {
+      "sampler": 0,
+      "source": 7
+    },
+    {
+      "sampler": 0,
+      "source": 8
+    }
+  ]
+}
