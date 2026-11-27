@@ -92538,6 +92538,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 531876415}
   m_Mesh: {fileID: 4300000, guid: cff283326aa4246b7b18a76776695102, type: 2}
+--- !u!4 &533856878 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3903482226444188758, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
+  m_PrefabInstance: {fileID: 624936098}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &534662217
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -106584,6 +106589,18 @@ PrefabInstance:
       propertyPath: _centerEyeCamera
       value: 
       objectReference: {fileID: 931335154}
+    - target: {fileID: 435407831072319256, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
+      propertyPath: _maskOuterColor.b
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 435407831072319256, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
+      propertyPath: _maskOuterColor.g
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 435407831072319256, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
+      propertyPath: _maskOuterColor.r
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1697441909773412198, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -106592,6 +106609,10 @@ PrefabInstance:
       propertyPath: _centerEyeCamera
       value: 
       objectReference: {fileID: 931335154}
+    - target: {fileID: 3045052776338443733, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3321003754091216138, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -106663,6 +106684,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4148778239110795873, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
       insertIndex: 1
       addedObject: {fileID: 624936101}
+    - targetCorrespondingSourceObject: {fileID: 1838289475393856967, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1909410886}
   m_SourcePrefab: {fileID: 100100000, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
 --- !u!4 &624936099 stripped
 Transform:
@@ -228672,6 +228696,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4391976436198210, guid: b48086d9f175aa34b947a21c8056c3d2, type: 3}
   m_PrefabInstance: {fileID: 1253661922}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &1255702896 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7834255314859882876, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
+  m_PrefabInstance: {fileID: 624936098}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1257388732
 GameObject:
   m_ObjectHideFlags: 0
@@ -345084,6 +345113,78 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1909163569}
   m_Mesh: {fileID: 4300000, guid: c45474a66727c497ab2e3fac79a7594a, type: 2}
+--- !u!1 &1909410882 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1838289475393856967, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
+  m_PrefabInstance: {fileID: 624936098}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1909410884 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3045052776338443733, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
+  m_PrefabInstance: {fileID: 624936098}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1909410882}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 189ea817d962af84893a69754bc2b3f8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1909410885 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 435407831072319256, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
+  m_PrefabInstance: {fileID: 624936098}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1909410882}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03190b23f0f30f74dacc4ed3992541b6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1909410886
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1909410882}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 347b94bdc3c9548bfb676ce4a0a10907, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.ScaledWallPenetration
+  trackedHead: {fileID: 533856878}
+  logicalHead: {fileID: 1255702896}
+  tunneling: {fileID: 1909410885}
+  metaVersion: {fileID: 1909410884}
+  extraDistance: 0.08
+  minOffset: 0.05
+  layers:
+    serializedVersion: 2
+    m_Bits: 1
+  fovByDepth:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 120
+      inSlope: 0
+      outSlope: -360
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.25
+      value: 30
+      inSlope: -360
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &1910314034
 GameObject:
   m_ObjectHideFlags: 0

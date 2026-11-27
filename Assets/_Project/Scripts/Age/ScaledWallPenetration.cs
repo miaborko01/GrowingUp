@@ -1,0 +1,72 @@
+using Oculus.Interaction;
+using Oculus.Interaction.Locomotion;
+using UnityEngine;
+
+namespace GrowingUp
+{
+    /// <summary>
+    /// Replaces Meta's WallPenetrationTunneling check (same tunneling vignette when your real head pushes
+    /// into a wall), with three fixes for this game:
+    ///  - it only reacts when the real head has actually moved away from the body's head (Meta's version
+    ///    casts a 0.22 m ray in a random direction when you stand still, so it fired next to any wall);
+    ///  - the extra distance scales with the body (0.22 m is a third of the 60 cm child);
+    ///  - trigger zones (grab spheres, story zones) and invisible guide walls don't count, only real
+    ///    solid geometry you could put your head into.
+    /// </summary>
+    [DefaultExecutionOrder(100)]
+    public class ScaledWallPenetration : MonoBehaviour
+    {
+        [Tooltip("Real (tracked) head position.")]
+        public Transform trackedHead;
+        [Tooltip("Where the body's head is (Meta character controller).")]
+        public Transform logicalHead;
+        public TunnelingEffect tunneling;
+        public WallPenetrationTunneling metaVersion;
+        [Tooltip("Extra look-ahead at adult size (m); scaled by the rig scale.")]
+        public float extraDistance = 0.08f;
+        [Tooltip("Ignore head offsets smaller than this (m, adult size; scaled).")]
+        public float minOffset = 0.05f;
+        public LayerMask layers = 1; // Default only
+        [Tooltip("FOV (deg) of the see-through hole by how deep the head is in the wall (m, adult size).")]
+        public AnimationCurve fovByDepth = AnimationCurve.Linear(0f, 120f, 0.25f, 30f);
+
+        readonly RaycastHit[] _hits = new RaycastHit[6];
+
+        void Start()
+        {
+            if (metaVersion != null) metaVersion.enabled = false;
+            if (tunneling != null) { tunneling.enabled = false; tunneling.UserFOV = 360f; }
+        }
+
+        void LateUpdate()
+        {
+            if (trackedHead == null || logicalHead == null || tunneling == null) return;
+            float s = AgeController.Instance != null ? Mathf.Max(0.05f, AgeController.Instance.RigScale) : 1f;
+
+            Vector3 origin = logicalHead.position;
+            Vector3 dir = trackedHead.position - origin;
+            float offset = dir.magnitude;
+            bool blocked = false;
+            float depth = 0f;
+            if (offset > minOffset * s)
+            {
+                float length = offset + extraDistance * s;
+                int n = Physics.RaycastNonAlloc(new Ray(origin, dir / offset), _hits, length, layers, QueryTriggerInteraction.Ignore);
+                for (int i = 0; i < n; i++)
+                {
+                    var c = _hits[i].collider;
+                    if (c == null || c.CompareTag("Player") || c.GetComponent<Renderer>() == null && c.GetComponentInChildren<Renderer>() == null) continue;
+                    float d = Mathf.Max(0f, length - _hits[i].distance);
+                    if (!blocked || d > depth) depth = d;
+                    blocked = true;
+                }
+            }
+
+            if (!blocked) { tunneling.enabled = false; tunneling.UserFOV = 360f; return; }
+            tunneling.enabled = true;
+            tunneling.UseAimingTarget = true;
+            tunneling.AimingDirection = -dir.normalized;
+            tunneling.UserFOV = fovByDepth.Evaluate(depth / s);
+        }
+    }
+}
