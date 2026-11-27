@@ -1,0 +1,81 @@
+using UnityEngine;
+
+namespace GrowingUp
+{
+    /// <summary>
+    /// The teddy bear by the front door. As the CHILD: pick it up (Meta Grab Interaction) or shake / hug it
+    /// and you hear a child laughing. At the END, in the adult's grey world, the teddy is the one thing that
+    /// still glows softly (warm, slow pulse) - the last bit of childhood magic, wherever the child left it.
+    /// </summary>
+    [RequireComponent(typeof(GrabbableItem))]
+    public class TeddyToy : MonoBehaviour
+    {
+        [Tooltip("SFX_ChildLaughter_Teddy (placeholder: synthesised giggles).")]
+        public AudioSource laughter;
+        public float laughCooldown = 2.5f;
+        [Tooltip("Shaking the teddy this fast (m/s) also makes the child laugh.")]
+        public float shakeSpeed = 1.2f;
+
+        [Header("Glow at the end (adult)")]
+        public Color glowColor = new Color(1f, 0.72f, 0.4f);
+        public float glowIntensity = 1.6f;
+        public ParticleSystem sparkles;
+
+        GrabbableItem _item;
+        Renderer[] _rends;
+        MaterialPropertyBlock _mpb;
+        bool _wasHeld;
+        float _nextLaugh;
+        Vector3 _lastPos;
+        float _glow;
+
+        void Awake()
+        {
+            _item = GetComponent<GrabbableItem>();
+            _rends = GetComponentsInChildren<Renderer>();
+            _mpb = new MaterialPropertyBlock();
+            _lastPos = transform.position;
+        }
+
+        void Update()
+        {
+            var age = AgeController.Instance;
+            bool child = age == null || (age.CurrentAge == Age.Child && !age.IsTransitioning);
+
+            // laughter: on picking it up, and when shaking it while holding
+            bool held = _item.IsHeld;
+            float v = (transform.position - _lastPos).magnitude / Mathf.Max(Time.deltaTime, 1e-4f);
+            _lastPos = transform.position;
+            if (child && Time.time >= _nextLaugh && ((held && !_wasHeld) || (held && v > shakeSpeed)))
+            {
+                _nextLaugh = Time.time + laughCooldown;
+                if (laughter != null && laughter.clip != null)
+                {
+                    laughter.transform.position = transform.position;
+                    laughter.pitch = Random.Range(0.95f, 1.1f);
+                    laughter.Play();
+                }
+            }
+            _wasHeld = held;
+
+            // glow: only for the adult on the way back home and at the end
+            var story = StoryManager.Instance;
+            bool end = age != null && age.CurrentAge == Age.Adult && !age.IsTransitioning && story != null && story.Reached(StoryStep.AdultReturn);
+            _glow = Mathf.MoveTowards(_glow, end ? 1f : 0f, Time.deltaTime / 3f);
+            float k = _glow * glowIntensity * (0.75f + 0.25f * Mathf.Sin(Time.time * 1.4f));
+            foreach (var r in _rends)
+            {
+                if (r == null) continue;
+                r.GetPropertyBlock(_mpb);
+                _mpb.SetColor("_EmissionColor", glowColor * k);
+                r.SetPropertyBlock(_mpb);
+            }
+            if (sparkles != null)
+            {
+                sparkles.transform.position = transform.position + Vector3.up * 0.15f;
+                if (_glow > 0.3f && !sparkles.isPlaying) sparkles.Play();
+                if (_glow <= 0.3f && sparkles.isPlaying) sparkles.Stop();
+            }
+        }
+    }
+}

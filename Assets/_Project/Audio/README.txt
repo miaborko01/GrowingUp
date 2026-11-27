@@ -23,9 +23,16 @@ PLACEHOLDERS - replace when you have better sounds
   World/Interactions/BushTunnel/SFX_BranchesRustle             adult pulls the branches aside
   World/Interactions/RiverCrossing/Bridge (adult) - uses SFX_Splash when a log lands in the river
   World/Interactions/AdultDusk/SFX_MosquitoBuzz                mosquitoes around the adult's head
-  World/Interactions/AdultDusk/SFX_Owl_0..3                    owls at dusk (adult only)
+  World/Interactions/AdultDusk/SFX_Owl_0..3                    single owl calls at dusk (adult only, played at random times by OwlCalls)
   World/Interactions/FairyRingBerries/SFX_BerriesAppear        glowing berries appear on the bush
   World/Interactions/FairyRingBerries/SFX_BerryCrunch          eating the berry
+
+  World/House/Teddy (childhood toy)/SFX_ChildLaughter_Teddy     child laughing when the teddy is picked up / shaken
+
+PLAYER BODY SOUNDS (part of the player: [BuildingBlock] Camera Rig/PlayerAge/PlayerSounds)
+  SFX_Footstep            one footstep on dirt/grass (played per stride; higher and lighter for the child)
+  SFX_StoneHop            landing on a stepping stone / rock after a jump
+  SFX_CrawlLeaves         crawling / leaves rustling while moving through the bush (loop)
 
 TRANSFORMATION (part of the player: [BuildingBlock] Camera Rig/PlayerAge/Perception/TransformFX)
   VO_Mother_Echo          echo of the mother's line (empty: uses VO_Mother_HaveFun's clip; echo + cave reverb filters)

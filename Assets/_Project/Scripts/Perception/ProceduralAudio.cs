@@ -32,7 +32,7 @@ namespace GrowingUp
     [RequireComponent(typeof(AudioSource))]
     public class ProceduralAudio : MonoBehaviour
     {
-        public enum Kind { Wind, River, Birds, ChildMusic, AdultDrone, DoorLocked, DoorClose, Splash, Chirp, Whoosh, Chime, Crunch, Snap, Bling, Laughter, ChildVoices, Rustle, Scrape, Shimmer, Owl, Buzz }
+        public enum Kind { Wind, River, Birds, ChildMusic, AdultDrone, DoorLocked, DoorClose, Splash, Chirp, Whoosh, Chime, Crunch, Snap, Bling, Laughter, ChildVoices, Rustle, Scrape, Shimmer, Owl, Buzz, Step, Hop, Crawl, OwlCall }
         public enum Category { Nature, Music, Sfx }
 
         public Kind kind = Kind.Wind;
@@ -103,6 +103,10 @@ namespace GrowingUp
                 case Kind.Shimmer: d = Shimmer(rng); loop = false; break;
                 case Kind.Owl: d = Owl(rng, 16f); break;
                 case Kind.Buzz: d = Buzz(rng, 4f); break;
+                case Kind.Step: d = Step(rng); loop = false; break;
+                case Kind.Hop: d = Hop(rng); loop = false; break;
+                case Kind.Crawl: d = Crawl(rng, 3f); break;
+                case Kind.OwlCall: d = OwlCall(rng); loop = false; break;
                 default: d = Snap(rng); loop = false; break;
             }
             if (loop && kind != Kind.ChildMusic) d = MakeSeamless(d, (int)(Rate * 0.5f));
@@ -499,6 +503,75 @@ namespace GrowingUp
                 float t = (float)k / Rate;
                 float pad = Mathf.Sin(2f * Mathf.PI * Midi(48) * t) * 0.5f + Mathf.Sin(2f * Mathf.PI * Midi(55) * t) * 0.3f;
                 d[k] += pad * 0.12f * Mathf.Clamp01(t / 2f) * Mathf.Clamp01((8f - t) / 2f);
+            }
+            return d;
+        }
+
+        static float[] Step(System.Random r)
+        {
+            // soft footstep on dirt and grass: low thump + a short crunch of grass
+            int n = (int)(0.22f * Rate); var d = new float[n]; float lp = 0f, lp2 = 0f, ph = 0f;
+            for (int k = 0; k < n; k++)
+            {
+                float t = (float)k / n;
+                lp += (Noise(r) - lp) * 0.08f; lp2 += (Noise(r) - lp2) * 0.45f;
+                ph += (70f - 30f * t) / Rate;
+                float thump = Mathf.Sin(2f * Mathf.PI * ph) * Mathf.Exp(-t * 18f);
+                float crunch = (lp * 1.6f + lp2 * 0.35f) * Mathf.Exp(-t * 9f) * Mathf.Clamp01(t * 30f);
+                d[k] = thump * 0.7f + crunch;
+            }
+            return d;
+        }
+
+        static float[] Hop(System.Random r)
+        {
+            // landing on a stepping stone: a light hollow tap on wet stone
+            int n = (int)(0.25f * Rate); var d = new float[n]; float lp = 0f, ph1 = 0f, ph2 = 0f;
+            for (int k = 0; k < n; k++)
+            {
+                float t = (float)k / n;
+                lp += (Noise(r) - lp) * 0.6f;
+                ph1 += 210f / Rate; ph2 += 540f / Rate;
+                float tone = (Mathf.Sin(2f * Mathf.PI * ph1) * 0.7f + Mathf.Sin(2f * Mathf.PI * ph2) * 0.3f) * Mathf.Exp(-t * 22f);
+                float click = lp * Mathf.Exp(-t * 60f);
+                float drip = Rnd(r) < 0.0008f ? Noise(r) * 0.4f : 0f;
+                d[k] = tone + click * 0.8f + drip;
+            }
+            return d;
+        }
+
+        static float[] Crawl(System.Random r, float secs)
+        {
+            // crawling through leaves: rhythmic soft rustles (hands and knees), loops while moving
+            int n = (int)(secs * Rate); var d = new float[n]; float lp = 0f, hp = 0f, prev = 0f;
+            for (int k = 0; k < n; k++)
+            {
+                float t = (float)k / Rate;
+                float x = Noise(r); hp = 0.8f * (hp + x - prev); prev = x; lp += (hp - lp) * 0.35f;
+                float beat = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(t * Mathf.PI * 2.4f)), 3f);
+                float crackle = Rnd(r) < 0.004f ? Noise(r) * 2f : 0f;
+                d[k] = (lp * (0.25f + beat) + crackle * beat) * 0.8f;
+            }
+            return d;
+        }
+
+        static float[] OwlCall(System.Random r)
+        {
+            // one tawny-owl call "hoo... hoo-hoo-hooo" (played at random times by OwlCalls)
+            int n = (int)(3.2f * Rate); var d = new float[n];
+            float f = 340f + Rnd(r) * 70f;
+            float[] at = { 0.05f, 1.15f, 1.5f, 1.85f }; float[] len = { 0.6f, 0.25f, 0.25f, 0.95f };
+            for (int k = 0; k < at.Length; k++)
+            {
+                int s0 = (int)(at[k] * Rate), ln = (int)(len[k] * Rate); float ph = 0f, lp = 0f;
+                for (int i = 0; i < ln && s0 + i < n; i++)
+                {
+                    float t = (float)i / ln;
+                    float ff = f * (1f + 0.04f * Mathf.Sin(t * Mathf.PI) - (k == 3 ? 0.06f * t : 0f));
+                    ph += ff / Rate; lp += (Noise(r) - lp) * 0.05f;
+                    float env = Mathf.Sin(Mathf.PI * Mathf.Min(1f, t * 1.3f)) * (k == 3 ? Mathf.Exp(-t * 1.2f) : 1f);
+                    d[s0 + i] += (Mathf.Sin(2f * Mathf.PI * ph) + 0.15f * Mathf.Sin(4f * Mathf.PI * ph) + lp * 0.6f) * env * 0.5f;
+                }
             }
             return d;
         }
