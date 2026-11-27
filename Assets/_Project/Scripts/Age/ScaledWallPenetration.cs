@@ -39,6 +39,19 @@ namespace GrowingUp
         public float maxHeadSeparation = 0.12f;
 
         readonly RaycastHit[] _hits = new RaycastHit[6];
+        Vector3 _lastBody; bool _hasLastBody;
+
+        /// Is the body's capsule blocked by something solid in this (horizontal) direction?
+        static bool BodyBlockedToward(AgeController age, Vector3 dir, float dist)
+        {
+            var cc = age.character;
+            float r = cc.Radius * 0.95f;
+            Vector3 c = cc.Pose.position;
+            float half = Mathf.Max(0f, cc.Height * 0.5f - r);
+            Vector3 top = c + Vector3.up * half, bottom = c + Vector3.down * half + Vector3.up * cc.MaxStep;
+            if (Vector3.Distance(top, bottom) < 0.001f) bottom = top - Vector3.up * 0.001f;
+            return Physics.CapsuleCast(top, bottom, r, dir, dist + 0.02f, cc.LayerMask, QueryTriggerInteraction.Ignore);
+        }
 
         void Start()
         {
@@ -85,7 +98,16 @@ namespace GrowingUp
             Vector3 h = trackedHead.position - logicalHead.position; h.y = 0f;
             float sep = h.magnitude, maxSep = maxHeadSeparation * s;
             var age = AgeController.Instance;
-            if (sep > maxSep && age != null && age.cameraRig != null && age.character != null && !age.IsTransitioning)
+            // only when the body is really stuck: it isn't moving (no thumbstick walk / jump this frame)
+            // and something solid is between the body and where the real head went
+            bool bodyStill = false;
+            if (age != null && age.character != null)
+            {
+                Vector3 bp = age.character.Pose.position;
+                bodyStill = _hasLastBody && (bp - _lastBody).sqrMagnitude < (0.004f * s) * (0.004f * s) && age.character.IsGrounded;
+                _lastBody = bp; _hasLastBody = true;
+            }
+            if (sep > maxSep && bodyStill && age.cameraRig != null && !age.IsTransitioning && BodyBlockedToward(age, h / sep, sep))
             {
                 Transform rig = age.cameraRig.transform, body = age.character.transform;
                 Vector3 keep = body.position;
