@@ -16,7 +16,7 @@ namespace GrowingUp
         public Transform head;
         [Tooltip("Visual of the fluffy head (hidden once blown).")]
         public GameObject puff;
-        public float puffRadius = 0.06f;
+        public float puffRadius = 0.035f;
         public ParticleSystem seedBurst;
         [Tooltip("SFX_DandelionWhoosh (placeholder sound slot).")]
         public AudioSource whoosh;
@@ -28,7 +28,7 @@ namespace GrowingUp
             if (Blown || head == null || item == null || !item.WasEverGrabbed) return;
             var age = AgeController.Instance;
             if (age != null && age.CurrentAge != Age.Child) return; // no magic for the adult
-            if (MouthZone.IsAtMouth(head.position, puffRadius)) Blow();
+            if (item.IsHeld && MouthZone.HeldAtMouth(this, head.position, puffRadius)) Blow();
         }
 
         /// Blow the seeds away (also callable from a future microphone/breath detector).

@@ -31,6 +31,8 @@ namespace GrowingUp
         public float maxStep = 0.3f;
         [Tooltip("Jump height in metres (A/X button, Meta locomotion block). 0 = jump off.")]
         public float jumpHeight = 0f;
+        [Tooltip("Highest the feet may stand above the forest floor (m): rock staircase + log, nothing higher.")]
+        public float maxClimbHeight = 0.6f;
         [Tooltip("Can this body teleport? The child has to walk and jump (river crossing).")]
         public bool teleportEnabled = true;
 

@@ -20,6 +20,7 @@ MonoBehaviour:
     runMultiplier: 1.2
     maxStep: 0.1
     jumpHeight: 0.3
+    maxClimbHeight: 0.55
     teleportEnabled: 0
     volumeProfile: {fileID: 11400000, guid: 029b56aecddd44111bf82ae8224cc4c5, type: 2}
     fog: 0
@@ -39,6 +40,7 @@ MonoBehaviour:
     runMultiplier: 1.15
     maxStep: 0.35
     jumpHeight: 0.55
+    maxClimbHeight: 0.65
     teleportEnabled: 0
     volumeProfile: {fileID: 11400000, guid: 8a513beaa7bcf4d1183c1f2bae1d1b22, type: 2}
     fog: 1

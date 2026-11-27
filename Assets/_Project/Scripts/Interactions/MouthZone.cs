@@ -24,6 +24,19 @@ namespace GrowingUp
             return Vector3.Distance(worldPos, Instance.transform.position) <= Instance.WorldRadius + objectRadius;
         }
 
+        /// Same, but the object has to stay at the mouth for a moment (a deliberate "blow" / "bite",
+        /// not just passing the face). key = the object asking; returns true once, when the time is reached.
+        static readonly System.Collections.Generic.Dictionary<int, float> _since = new System.Collections.Generic.Dictionary<int, float>();
+        public static bool HeldAtMouth(Object key, Vector3 worldPos, float objectRadius, float seconds = 0.25f)
+        {
+            int id = key.GetHashCode();
+            if (!IsAtMouth(worldPos, objectRadius)) { _since.Remove(id); return false; }
+            if (!_since.TryGetValue(id, out float t0)) { _since[id] = Time.time; return false; }
+            if (Time.time - t0 < seconds) return false;
+            _since.Remove(id);
+            return true;
+        }
+
         void OnDrawGizmos()
         {
             Gizmos.color = new Color(1f, 0.4f, 0.4f, 0.6f);

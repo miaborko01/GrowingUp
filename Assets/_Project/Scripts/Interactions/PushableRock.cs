@@ -47,6 +47,17 @@ namespace GrowingUp
                 if (step.magnitude > max) step = step.normalized * max;
                 Vector3 target = new Vector3(_last.x + step.x, _groundY, _last.z + step.z);
                 float yaw = transform.eulerAngles.y;
+                // solid: stop against the log, branches, trees and the other rock instead of sliding into them
+                if (Blocked(target, Quaternion.Euler(0f, yaw, 0f)))
+                {
+                    // try sliding along the obstacle (x only, then z only)
+                    var tx = new Vector3(_last.x + step.x, _groundY, _last.z);
+                    var tz = new Vector3(_last.x, _groundY, _last.z + step.z);
+                    if (!Blocked(tx, Quaternion.Euler(0f, yaw, 0f))) target = tx;
+                    else if (!Blocked(tz, Quaternion.Euler(0f, yaw, 0f))) target = tz;
+                    else target = new Vector3(_last.x, _groundY, _last.z);
+                    step = new Vector3(target.x - _last.x, 0f, target.z - _last.z);
+                }
                 float w = step.sqrMagnitude > 1e-8f ? Mathf.Sin(Time.time * 18f) * wobble : 0f;
                 transform.SetPositionAndRotation(target, Quaternion.Euler(0f, yaw, w));
                 _item.Body.position = target;
@@ -67,6 +78,28 @@ namespace GrowingUp
             }
             _wasHeld = held;
             _last = transform.position;
+        }
+
+        static readonly Collider[] _overlaps = new Collider[16];
+
+        /// True if the rock at this pose would sink into something solid (not the ground, the player or itself).
+        bool Blocked(Vector3 pos, Quaternion rot)
+        {
+            var box = GetComponent<BoxCollider>();
+            if (box == null) return false;
+            Vector3 half = Vector3.Scale(box.size, transform.lossyScale) * 0.5f - Vector3.one * 0.01f;
+            half.y = Mathf.Max(0.01f, half.y - 0.03f); // lift off the floor a little so the ground never counts
+            Vector3 centre = pos + rot * Vector3.Scale(box.center, transform.lossyScale) + Vector3.up * 0.03f;
+            int n = Physics.OverlapBoxNonAlloc(centre, half, _overlaps, rot, ~0, QueryTriggerInteraction.Ignore);
+            var age = AgeController.Instance;
+            for (int i = 0; i < n; i++)
+            {
+                var c = _overlaps[i];
+                if (c == null || c.transform.IsChildOf(transform) || c.name == "Ground") continue;
+                if (age != null && age.cameraRig != null && c.transform.IsChildOf(age.cameraRig.transform)) continue;
+                return true;
+            }
+            return false;
         }
 
         /// Debug skip: put the rock at a spot (on the ground).

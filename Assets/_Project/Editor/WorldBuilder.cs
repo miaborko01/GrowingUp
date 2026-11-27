@@ -318,7 +318,7 @@ namespace GrowingUp.EditorTools
         }
         public static Material[] ShroomMats(int style)
         {
-            Material Glow(Material m) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", Color.black); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; EditorUtility.SetDirty(m); return m; }
+            Material Glow(Material m) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", new Color(0.004f, 0.004f, 0.004f)); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive; /* not pure black, or URP switches emission off */ EditorUtility.SetDirty(m); return m; }
             var stem = Glow(Mat("M_MushStem", new Color(0.93f, 0.89f, 0.80f), 0.25f));
             Material cap = style == 0 ? Mat("M_MushCapRed", new Color(0.78f, 0.12f, 0.08f), 0.55f)
                          : style == 1 ? Mat("M_MushCapBrown", new Color(0.45f, 0.27f, 0.14f), 0.4f)

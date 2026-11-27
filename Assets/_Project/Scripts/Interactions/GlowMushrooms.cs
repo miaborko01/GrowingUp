@@ -21,7 +21,14 @@ namespace GrowingUp
         public AudioSource bling;
         public ParticleSystem sparkle;
 
-        class Shroom { public Renderer[] rends; public Bounds bounds; public float until; public float lit; }
+        [Header("Magic idle glow (child only)")]
+        [Tooltip("Soft bioluminescent glow every mushroom has for the child, breathing slowly.")]
+        public float idleIntensity = 1.6f;
+        public float breathSeconds = 3.5f;
+        [Tooltip("Each mushroom gets one of these tints (fairy colours).")]
+        public Color[] idleTints = { new Color(0.45f, 1f, 0.8f), new Color(0.75f, 0.55f, 1f), new Color(1f, 0.55f, 0.85f), new Color(0.55f, 0.8f, 1f) };
+
+        class Shroom { public Renderer[] rends; public Bounds bounds; public float until; public float lit; public float phase; public Color tint; }
         readonly List<Shroom> _list = new List<Shroom>();
         MaterialPropertyBlock _mpb;
         OVRCameraRig _rig;
@@ -39,7 +46,8 @@ namespace GrowingUp
                 if (rs.Length == 0) continue;
                 var b = rs[0].bounds;
                 foreach (var r in rs) b.Encapsulate(r.bounds);
-                _list.Add(new Shroom { rends = rs, bounds = b });
+                _list.Add(new Shroom { rends = rs, bounds = b, phase = Random.value * 6.2832f,
+                    tint = idleTints != null && idleTints.Length > 0 ? idleTints[_list.Count % idleTints.Length] : glowColor });
             }
         }
 
@@ -62,6 +70,8 @@ namespace GrowingUp
             }
 
             float now = Time.time;
+            float magic = age != null ? Mathf.Clamp01(1f - age.Blend) : 1f; // the idle glow fades as you grow up
+            float w = 6.2832f / Mathf.Max(0.5f, breathSeconds);
             foreach (var s in _list)
             {
                 if (child && now > s.until - glowSeconds + 0.6f)
@@ -84,15 +94,24 @@ namespace GrowingUp
 
                 float target = now < s.until ? 1f : 0f;
                 float k = Mathf.MoveTowards(s.lit, target, Time.deltaTime / (target > s.lit ? 0.12f : 0.8f));
-                if (Mathf.Abs(k - s.lit) < 1e-4f && k == 0f && s.lit == 0f) continue;
                 s.lit = k;
                 float pulse = 1f + 0.15f * Mathf.Sin(now * 9f);
-                foreach (var rend in s.rends)
-                {
-                    rend.GetPropertyBlock(_mpb);
-                    _mpb.SetColor("_EmissionColor", glowColor * (intensity * k * pulse));
-                    rend.SetPropertyBlock(_mpb);
-                }
+                float idle = idleIntensity * magic * (0.55f + 0.45f * Mathf.Sin(now * w + s.phase));
+                Color col = s.tint * idle;
+                if (k > 0f) col = Color.Lerp(col, glowColor * (intensity * pulse), k);
+                if (magic <= 0f && k <= 0f && s.lit <= 0f && s.until < now - 2f) { if (s.phase >= 0f) { s.phase = -1f; Apply(s, Color.black); } continue; }
+                if (s.phase < 0f) s.phase = Random.value * 6.2832f;
+                Apply(s, col);
+            }
+        }
+
+        void Apply(Shroom s, Color c)
+        {
+            foreach (var rend in s.rends)
+            {
+                rend.GetPropertyBlock(_mpb);
+                _mpb.SetColor("_EmissionColor", c);
+                rend.SetPropertyBlock(_mpb);
             }
         }
 
