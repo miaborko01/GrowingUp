@@ -894,7 +894,7 @@ namespace GrowingUp.EditorTools
             // Ending
             var en = Child(story, "Ending").GetComponent<EndingSequence>();
             if (en == null) en = story.Find("Ending").gameObject.AddComponent<EndingSequence>();
-            en.door = door;
+            en.teddy = Object.FindAnyObjectByType<TeddyToy>(FindObjectsInactive.Include);
             EditorSceneManager.MarkSceneDirty(story.gameObject.scene);
         }
 

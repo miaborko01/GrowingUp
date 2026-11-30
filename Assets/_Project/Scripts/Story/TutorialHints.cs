@@ -10,8 +10,9 @@ namespace GrowingUp
     /// Controller tutorial for the CHILD. Each moment has a zone around its object (the start of the path
     /// for walking, the teddy, mushrooms, dandelions, the stones at the log, the river stones, the bush
     /// tunnel, the berries). A hint appears only when the player is inside the zone and has stood still
-    /// (body moved less than 5 cm) for 3 s without doing the action. It disappears at once when the
-    /// action is done or the player leaves the zone, and a done moment never shows again. Nothing shows
+    /// (body moved less than 5 cm) for 3 s without doing the action. It stays about 6 s (long enough to read)
+    /// and disappears at once when the action is done or the player leaves the zone; a done moment never
+    /// shows again. Nothing shows
     /// during the intro, so the first hint (walking) comes a few seconds after the mother's line.
     /// Main quests win over side quests when zones overlap; otherwise the nearest object wins.
     ///
@@ -68,6 +69,9 @@ namespace GrowingUp
         public Color titleColour = new Color(1f, 0.82f, 0.45f, 1f);
         public Color textColour = Color.white;
         public float fadeInSeconds = 0.35f;
+        [Tooltip("Seconds a hint stays on screen (enough to read it). It comes back only after leaving the zone " +
+                 "and standing still in it again.")]
+        public float showSeconds = 6f;
 
         public static Hint[] Defaults() => new[]
         {
@@ -108,8 +112,8 @@ namespace GrowingUp
         Hint _active;
         string _messageTitle, _message;
         Vector3 _stillRef;
-        float _stillTime;
-        bool _shown;
+        float _stillTime, _shownAt, _messageUntil;
+        bool _shown, _expired;
 
         public Hint Active => _active;
         public bool Shown => _shown;
@@ -118,12 +122,13 @@ namespace GrowingUp
         void Awake() => Instance = this;
         void OnDestroy() { if (Instance == this) Instance = null; }
 
-        /// Shows any message on the same corner card (e.g. the choice at the house door), for any age,
-        /// overriding the tutorial until ClearMessage().
-        public void ShowMessage(string cardTitle, string text)
+        /// Shows any message on the same corner card (e.g. the choice at the end), for any age, overriding the
+        /// tutorial until ClearMessage() - or for "seconds" only (0 = until cleared).
+        public void ShowMessage(string cardTitle, string text, float seconds = 0f)
         {
             if (_message == text && _messageTitle == cardTitle) return;
             _messageTitle = cardTitle; _message = text;
+            _messageUntil = seconds > 0f ? Time.time + seconds : 0f;
             _active = null; _stillTime = 0f;
             if (_card == null) return;
             _title.text = cardTitle; _body.text = text;
@@ -244,6 +249,7 @@ namespace GrowingUp
         {
             if (_message != null)
             {
+                if (_messageUntil > 0f && Time.time > _messageUntil) { ClearMessage(); return; }
                 if (_card != null && _group.alpha < 1f)
                     _group.alpha = Mathf.Min(1f, _group.alpha + Time.deltaTime / Mathf.Max(0.01f, fadeInSeconds));
                 return;
@@ -279,7 +285,8 @@ namespace GrowingUp
             if ((feet - _stillRef).magnitude > stillDistance) { _stillRef = feet; _stillTime = 0f; }
             else _stillTime += Time.deltaTime;
 
-            if (!_shown && _stillTime >= stillSeconds) Show();
+            if (!_shown && !_expired && _stillTime >= stillSeconds) Show();
+            if (_shown && Time.time - _shownAt > showSeconds) { Hide(); _expired = true; } // read it, then it goes
             if (_shown && _group.alpha < 1f)
                 _group.alpha = Mathf.Min(1f, _group.alpha + Time.deltaTime / Mathf.Max(0.01f, fadeInSeconds));
         }
@@ -319,12 +326,14 @@ namespace GrowingUp
             if (_active == h) return;
             _active = h;
             _stillTime = 0f;
+            _expired = false;
             Hide();
         }
 
         void Show()
         {
             _shown = true;
+            _shownAt = Time.time;
             _title.text = title;
             _body.text = _active.text;
             _group.alpha = 0f;

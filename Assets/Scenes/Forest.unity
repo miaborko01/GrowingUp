@@ -60086,8 +60086,7 @@ Transform:
   m_LocalPosition: {x: 0.95000005, y: 1, z: 0.07}
   m_LocalScale: {x: 0.05, y: 0.18, z: 0.05}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 758423790}
+  m_Children: []
   m_Father: {fileID: 1705576011}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!23 &298296967
@@ -132032,135 +132031,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8760920668830893997, guid: 98e4bc7d0107745f89873576c937f48f, type: 3}
   m_PrefabInstance: {fileID: 757848793}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &758423789
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 758423790}
-  - component: {fileID: 758423792}
-  m_Layer: 0
-  m_Name: SFX_DoorOpen
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &758423790
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 758423789}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 298296966}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!82 &758423792
-AudioSource:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 758423789}
-  m_Enabled: 1
-  serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
-  m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: e4adfb69668bb40f1aa24046c0e5f0a2, type: 3}
-  m_PlayOnAwake: 0
-  m_Volume: 1
-  m_Pitch: 1
-  Loop: 0
-  Mute: 0
-  Spatialize: 0
-  SpatializePostEffects: 0
-  Priority: 128
-  DopplerLevel: 0
-  MinDistance: 4
-  MaxDistance: 25
-  Pan2D: 0
-  rolloffMode: 1
-  BypassEffects: 0
-  BypassListenerEffects: 0
-  BypassReverbZones: 0
-  rolloffCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 1
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  panLevelCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  spreadCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  reverbZoneMixCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
 --- !u!1001 &758444393
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -269064,11 +268934,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 953799a0d2312439ea5ec7cc30747cac, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.EndingSequence
-  door: {fileID: 1705576012}
   teddy: {fileID: 4111211255536300505}
-  growingUp: {fileID: 754926325}
   hintDistance: 4
   hintText: Pick up the glowing teddy bear.
+  hintSeconds: 6
   question: '<i>"You can enter the house, but no one is there anymore.
 
     Would you like to return to your childhood?"</i>'
@@ -269076,8 +268945,7 @@ MonoBehaviour:
   choiceText: 'A   Yes, return to my childhood
 
     B   No, stay'
-  returnSeconds: 6
-  walkInSeconds: 4
+  returnSeconds: 4
   stayPause: 1.5
   fadeSeconds: 3.5
   endText: 'The forest didn''t change.
@@ -329025,12 +328893,8 @@ MonoBehaviour:
   closedAngle: 0
   startOpen: 1
   closeTime: 0.45
-  openTime: 2.6
-  endingOpenAngle: 75
-  handle: {fileID: 298296966}
   closeSound: {fileID: 167319590}
   closeSoundImpact: 0.45
-  openSound: {fileID: 758423792}
 --- !u!1 &1706543896
 GameObject:
   m_ObjectHideFlags: 0
@@ -394012,6 +393876,7 @@ MonoBehaviour:
   titleColour: {r: 1, g: 0.82, b: 0.45, a: 1}
   textColour: {r: 1, g: 1, b: 1, a: 1}
   fadeInSeconds: 0.35
+  showSeconds: 6
 --- !u!1 &2085044415
 GameObject:
   m_ObjectHideFlags: 0

@@ -12,34 +12,32 @@ namespace GrowingUp
     /// Grabbing it shows the question (centred, like the story lines):
     ///   "You can enter the house, but no one is there anymore. Would you like to return to your childhood?"
     /// and the choice on the corner card: A = Yes, B = No.
-    ///  - Yes: the transformation plays backwards (GrowingUpSequence.ReturnToChildhood): the adult becomes the
-    ///    child again, the evening turns back into the bright afternoon. The door creaks open (SFX_DoorOpen)
-    ///    and the child walks into the house. Fade to black, end text.
-    ///  - No: the adult stays. Fade to black, end text.
+    ///  - Yes: the player simply shrinks back into the child (the age blend, part of the player). Then the end.
+    ///  - No: the adult stays. Then the end.
+    /// The end: fade to black, end text.
     /// Simulator / keyboard: Y = yes, N = no.
     /// </summary>
     public class EndingSequence : MonoBehaviour, IStoryStation
     {
         public StoryStep Step => StoryStep.AdultReturn;
 
-        public HouseDoor door;
         public TeddyToy teddy;
-        public GrowingUpSequence growingUp;
 
         [Header("At the house")]
         [Tooltip("The hint to pick up the teddy appears when the adult is this close to it (m, flat).")]
         public float hintDistance = 4f;
         public string hintText = "Pick up the glowing teddy bear.";
+        [Tooltip("Seconds the hint stays on screen.")]
+        public float hintSeconds = 6f;
 
         [Header("The question")]
         [TextArea(2, 4)] public string question = "<i>\"You can enter the house, but no one is there anymore.\nWould you like to return to your childhood?\"</i>";
         public string choiceTitle = "CHOICE";
         [TextArea(2, 3)] public string choiceText = "A   Yes, return to my childhood\nB   No, stay";
 
-        [Header("Yes: back to childhood and into the house")]
-        public float returnSeconds = 6f;
-        [Tooltip("Seconds the child takes to walk up to and through the open door.")]
-        public float walkInSeconds = 4f;
+        [Header("Yes: back to childhood")]
+        [Tooltip("Seconds to shrink back into the child.")]
+        public float returnSeconds = 4f;
 
         [Header("End")]
         [Tooltip("Seconds before the fade when staying an adult.")]
@@ -50,12 +48,11 @@ namespace GrowingUp
 
         public bool Asked { get; private set; }
         public bool ReturnedToChildhood { get; private set; }
-        bool _ending;
+        bool _ending, _hinted;
 
         void Start()
         {
             if (teddy == null) teddy = FindAnyObjectByType<TeddyToy>();
-            if (growingUp == null) growingUp = FindAnyObjectByType<GrowingUpSequence>();
             if (teddy != null) teddy.AdultGrabbed += OnTeddy;
         }
 
@@ -83,11 +80,10 @@ namespace GrowingUp
             var card = TutorialHints.Instance;
             if (!Asked)
             {
-                // the hint to pick up the teddy, near the house
-                if (teddy == null || card == null) return;
+                // the hint to pick up the teddy, once, near the house (a few seconds, then it goes)
+                if (_hinted || teddy == null || card == null) return;
                 Vector3 d = AgeController.Instance.Head.position - teddy.Centre; d.y = 0f;
-                if (d.magnitude < hintDistance) card.ShowMessage("HINT", hintText);
-                else card.ClearMessage();
+                if (d.magnitude < hintDistance) { card.ShowMessage("HINT", hintText, hintSeconds); _hinted = true; }
                 return;
             }
 
@@ -114,13 +110,8 @@ namespace GrowingUp
             if (returnToChildhood)
             {
                 ReturnedToChildhood = true;
-                if (growingUp != null) growingUp.ReturnToChildhood(returnSeconds);
-                else if (age != null) age.BecomeChildAgain(returnSeconds);
-                yield return new WaitForSeconds(returnSeconds + 0.5f);
-                if (door != null) door.OpenSlowly();
-                yield return new WaitForSeconds(door != null ? door.openTime * 0.7f : 1.5f);
-                StartCoroutine(WalkIn(age));
-                yield return new WaitForSeconds(walkInSeconds * 0.5f); // the fade starts while stepping inside
+                if (age != null) age.BecomeChildAgain(returnSeconds); // just shrink back, right where you stand
+                yield return new WaitForSeconds(returnSeconds + 1f);
             }
             else yield return new WaitForSeconds(stayPause);
 
@@ -136,26 +127,6 @@ namespace GrowingUp
             if (age != null) age.enabled = false; // stop debug toggles; keeps the faded state
             if (Subtitles.Instance != null) { Subtitles.Instance.DrawOnTop(); Subtitles.Instance.Show(endText, endTextSeconds); }
             if (StoryManager.Instance != null) StoryManager.Instance.Complete(StoryStep.AdultReturn);
-        }
-
-        /// The child walks up to the open door and into the house (the fade runs at the same time).
-        IEnumerator WalkIn(AgeController age)
-        {
-            if (age == null || door == null || age.character == null) yield break;
-            var cc = age.character;
-            Vector3 start = cc.Pose.position + Vector3.down * (cc.Height * 0.5f);
-            // the doorway: the middle of the door frame (the hinge is on its left edge), facing into the house
-            Vector3 hinge = door.transform.position;
-            Vector3 doorway = new Vector3(hinge.x + 0.55f, start.y, hinge.z + 0.4f);
-            Vector3 inside = new Vector3(doorway.x, start.y, hinge.z - 1.6f);
-            Quaternion facing = Quaternion.LookRotation(Vector3.back);
-            for (float t = 0f; t < 1f; t += Time.deltaTime / walkInSeconds)
-            {
-                float k = Mathf.SmoothStep(0f, 1f, t);
-                Vector3 p = k < 0.6f ? Vector3.Lerp(start, doorway, k / 0.6f) : Vector3.Lerp(doorway, inside, (k - 0.6f) / 0.4f);
-                age.MovePlayerTo(p, facing);
-                yield return null;
-            }
         }
 
         public void ForceComplete() { }

@@ -165,16 +165,8 @@ namespace GrowingUp.EditorTools
             Box("DoorHandle_In", hinge, new Vector3(DoorHalf * 2f - 0.15f, 1.0f, -0.07f), new Vector3(0.05f, 0.18f, 0.05f), M.iron, false, true);
             handle.name = "DoorHandle";
 
-            // door behaviour: slam in the intro, creak open if the adult chooses to at the ending (3D, at the handle)
+            // door behaviour: open at the start, slams shut behind the child in the intro
             var hd = hinge.gameObject.AddComponent<HouseDoor>();
-            hd.handle = handle.transform;
-            var snd = new GameObject("SFX_DoorOpen");
-            snd.transform.SetParent(handle.transform, false);
-            var openSrc = snd.AddComponent<AudioSource>();
-            openSrc.playOnAwake = false; openSrc.spatialBlend = 1f; openSrc.minDistance = 4f; openSrc.maxDistance = 25f;
-            openSrc.rolloffMode = AudioRolloffMode.Linear;
-            openSrc.clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX_DoorOpen_Loud.wav");
-            hd.openSound = openSrc;
             var close = new GameObject("SFX_DoorClose");
             close.transform.SetParent(hinge, false);
             close.transform.localPosition = new Vector3(DoorHalf, 1.0f, 0f);

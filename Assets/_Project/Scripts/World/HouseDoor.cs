@@ -6,9 +6,7 @@ namespace GrowingUp
     /// <summary>
     /// The front door of the house (on World/House/DoorHinge). Part of the world; it never changes per age.
     ///  - Intro: it stands open, then CloseBehindChild() slams it shut (SFX_DoorClose) after the mother's line.
-    ///  - Afterwards it stays shut until the ending: if the adult chooses to return to childhood
-    ///    (EndingSequence, via the teddy), OpenSlowly() swings it open with the creak (SFX_DoorOpen) and the
-    ///    child walks in.
+    ///  - Afterwards it stays shut.
     /// </summary>
     public class HouseDoor : MonoBehaviour
     {
@@ -19,11 +17,6 @@ namespace GrowingUp
         [Tooltip("Start open (the intro closes it behind the child). Off = start closed.")]
         public bool startOpen = true;
         public float closeTime = 0.45f;
-        [Tooltip("Seconds the door takes to creak open at the ending.")]
-        public float openTime = 2.6f;
-        [Tooltip("How far it opens at the ending (degrees): old and stiff, not all the way.")]
-        public float endingOpenAngle = 75f;
-        public Transform handle;
 
         [Header("Sounds")]
         [Tooltip("SFX_DoorClose - Audio/SFX_DoorSlam_Loud.wav, the slam behind the child.")]
@@ -31,11 +24,8 @@ namespace GrowingUp
         [Tooltip("Seconds into the close sound's clip where the bang is. The clip starts that much before the door " +
                  "hits the frame, so the bang matches the slam (0 = play when the door is shut).")]
         public float closeSoundImpact = 0f;
-        [Tooltip("SFX_DoorOpen - Audio/SFX_DoorOpen_Loud.wav, the old door creaking open at the ending.")]
-        public AudioSource openSound;
 
         public bool IsClosed { get; private set; }
-        public bool IsOpening { get; private set; }
 
         float _baseAngle;
 
@@ -53,7 +43,7 @@ namespace GrowingUp
         }
 
         /// Instant (debug skip).
-        public void SetClosedImmediate() { StopAllCoroutines(); SetAngle(closedAngle); IsClosed = true; IsOpening = false; }
+        public void SetClosedImmediate() { StopAllCoroutines(); SetAngle(closedAngle); IsClosed = true; }
 
         IEnumerator CloseRoutine()
         {
@@ -77,30 +67,6 @@ namespace GrowingUp
             SetAngle(closedAngle);
             IsClosed = true;
             if (!played && closeSound != null) closeSound.Play();
-        }
-
-        /// Ending: the adult chose to open the door. It creaks open slowly (stiff, old hinges).
-        public void OpenSlowly()
-        {
-            if (!IsClosed || IsOpening) return;
-            StartCoroutine(OpenRoutine());
-        }
-
-        IEnumerator OpenRoutine()
-        {
-            IsOpening = true;
-            if (openSound != null) openSound.Play();
-            float from = _baseAngle, dur = Mathf.Max(0.01f, openTime);
-            for (float t = 0f; t < 1f; t += Time.deltaTime / dur)
-            {
-                // a stiff first jolt, then a slow, smooth swing
-                float k = t < 0.12f ? Mathf.SmoothStep(0f, 0.08f, t / 0.12f) : Mathf.Lerp(0.08f, 1f, Mathf.SmoothStep(0f, 1f, (t - 0.12f) / 0.88f));
-                SetAngle(Mathf.Lerp(from, endingOpenAngle, k));
-                yield return null;
-            }
-            SetAngle(endingOpenAngle);
-            IsClosed = false;
-            IsOpening = false;
         }
 
         void SetAngle(float a)
