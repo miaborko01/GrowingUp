@@ -58,6 +58,9 @@ namespace GrowingUp
         public Vector2 screenCorner = new Vector2(0.94f, 0.94f);
         [Tooltip("Distance of the card from the eyes (m at adult size, scaled with the body like the subtitles).")]
         public float cardDistance = 0.9f;
+        [Tooltip("Headset only: width/height of the comfortable view the corner is taken from (the very edge of the " +
+                 "lenses is blurry). In the editor the Game view's own shape is used.")]
+        public float visibleAspect = 1.5f;
         [Tooltip("Card width (m at adult size, 0.9 m from the eyes).")]
         public float cardWidth = 0.42f;
         public Color frameColour = new Color(1f, 0.82f, 0.45f, 0.95f);
@@ -174,7 +177,6 @@ namespace GrowingUp
             _card.pivot = new Vector2(1f, 1f); // its top-right corner is the pinned point
             _card.sizeDelta = new Vector2(cardWidth * 1000f, 100f);
             _card.localScale = Vector3.one * 0.001f;
-            _card.localRotation = Quaternion.identity; // flat to the view, like a screen overlay
             _cam = eye.GetComponent<Camera>();
             PinToCorner();
 
@@ -287,22 +289,29 @@ namespace GrowingUp
             if (_card != null && _card.gameObject.activeSelf) PinToCorner();
         }
 
-        /// Puts the card's top-right corner on the screen's top-right corner (screenCorner), at cardDistance in
-        /// front of the eyes. Uses the eye camera's real field of view, so it is the same corner on any display.
+        /// Puts the card's top-right corner in the top-right corner of what the player actually sees.
+        /// The view is the LEFT eye's frustum (the eye whose right edge is the narrow, nasal one, so the card is
+        /// seen by both eyes; it is also the eye the editor's Game view mirrors). Its height is limited to a
+        /// window of "visibleAspect": in the editor that is the Game view, which shows the whole eye width and
+        /// crops the top and bottom; in the headset a comfortable area (the lens edges are blurry).
         void PinToCorner()
         {
             if (_card == null) return;
-            Transform eye = _card.parent;
-            float d = cardDistance * eye.lossyScale.z; // world distance (the eye anchor is scaled with the body)
+            float l = -1.1f, r = 1.1f, b = -1.1f, t = 1.1f; // tangents of the view edges (fallback ~48 deg)
             if (_cam != null)
             {
-                Vector3 w = _cam.ViewportToWorldPoint(new Vector3(screenCorner.x, screenCorner.y, d));
-                _card.localPosition = eye.InverseTransformPoint(w);
+                Matrix4x4 P = _cam.stereoEnabled ? _cam.GetStereoProjectionMatrix(Camera.StereoscopicEye.Left) : _cam.projectionMatrix;
+                l = (-1f + P.m02) / P.m00; r = (1f + P.m02) / P.m00;
+                b = (-1f + P.m12) / P.m11; t = (1f + P.m12) / P.m11;
             }
-            else
-            {
-                _card.localPosition = new Vector3(0.6f, 0.35f, cardDistance);
-            }
+            float aspect = Application.isEditor ? (float)Screen.width / Mathf.Max(1, Screen.height) : visibleAspect;
+            float cy = (t + b) * 0.5f;
+            float halfH = Mathf.Min((t - b) * 0.5f, (r - l) * 0.5f / Mathf.Max(0.5f, aspect));
+            float x = Mathf.Lerp(l, r, screenCorner.x);
+            float y = cy + halfH * (2f * screenCorner.y - 1f);
+            Vector3 local = new Vector3(x, y, 1f) * cardDistance; // eye-anchor space (scaled with the body)
+            _card.localPosition = local;
+            _card.localRotation = Quaternion.LookRotation(local.normalized, Vector3.up); // faces the eye
         }
 
         void SetActiveHint(Hint h)
