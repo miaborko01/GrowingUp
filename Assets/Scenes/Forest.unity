@@ -28912,7 +28912,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 1412e0e7ba1024411b1b2b07ed8fb303, type: 3}
+  m_Resource: {fileID: 8300000, guid: 82de42324866645b59ab16336df2dcc2, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
@@ -28920,10 +28920,10 @@ AudioSource:
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
-  Priority: 128
+  Priority: 0
   DopplerLevel: 0
-  MinDistance: 0.6
-  MaxDistance: 15
+  MinDistance: 8
+  MaxDistance: 40
   Pan2D: 0
   rolloffMode: 1
   BypassEffects: 0
@@ -131910,7 +131910,7 @@ MonoBehaviour:
   sunsetElevation: 9
   sunsetAmbient: 0.8
   sunsetSeconds: 9
-  echoLine: <i>...go have fun... don't be late...</i>
+  echoLine: <i>...go have fun, sweetheart... don't be late...</i>
   tastyLine: <i>"Oh... just as tasty as I remember."</i>
   lateLine: <i>"Oh, it's getting late. I should go home."</i>
   houseLine: <i>"It's been so long. I wonder if the old house is still there."</i>
@@ -227852,7 +227852,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 654c9454e54da4464a5641ff02ffec2a, type: 3}
+  m_Resource: {fileID: 8300000, guid: c597990455656429ea424d1dfc6d7617, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
@@ -227860,10 +227860,10 @@ AudioSource:
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
-  Priority: 128
+  Priority: 0
   DopplerLevel: 1
-  MinDistance: 2
-  MaxDistance: 25
+  MinDistance: 8
+  MaxDistance: 40
   Pan2D: 0
   rolloffMode: 1
   BypassEffects: 0
@@ -262561,10 +262561,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.IntroSequence
   door: {fileID: 1705576012}
   motherVoice: {fileID: 1185893396}
-  motherLine: 'Mum: "Go have fun, don''t be late!"'
-  delayBeforeDoor: 1.2
+  motherLine: 'Mum: "Go have fun, sweetheart, don''t be late!"'
   delayBeforeVoice: 1
-  subtitleSeconds: 5
+  delayBeforeDoor: 0.2
+  delayAfterDoor: 1
+  subtitleSeconds: 4
+  musicDuck: 0.2
+  natureDuck: 0.6
+  duckFadeIn: 0.4
+  duckFadeOut: 1.5
 --- !u!1001 &1367534945
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -395151,8 +395156,8 @@ MonoBehaviour:
   exitMargin: 0.15
   walkDoneDistance: 1
   title: HINT
-  cornerPosition: {x: 0.62, y: 0.33, z: 0.9}
-  cardPivot: {x: 1, y: 1}
+  screenCorner: {x: 0.94, y: 0.94}
+  cardDistance: 0.9
   cardWidth: 0.42
   frameColour: {r: 1, g: 0.82, b: 0.45, a: 0.95}
   backgroundColour: {r: 0.09, g: 0.08, b: 0.07, a: 1}

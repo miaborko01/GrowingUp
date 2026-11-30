@@ -57,10 +57,14 @@ namespace GrowingUp
         public float RigScale => cameraRig != null ? cameraRig.transform.localScale.x : 1f;
         public Transform Head => cameraRig != null ? cameraRig.centerEyeAnchor : null;
 
+        /// Temporary music volume factor (1 = normal). The intro lowers it while the mother speaks and the
+        /// door slams, so story sounds are clearly louder than the music.
+        public float MusicDuck { get; set; } = 1f;
+
         public event Action<Age> AgeChanged;
         public event Action GrowUpStarted;
 
-        float _sparkleRate = -1f, _butterflyRate = -1f;
+        float _sparkleRate = -1f, _butterflyRate = -1f, _childMusicVol, _adultMusicVol;
         Coroutine _transition;
         TeleportInteractor[] _teleporters;
         Camera[] _eyeCams;
@@ -217,8 +221,17 @@ namespace GrowingUp
                 listenerLowPass.enabled = listenerLowPass.cutoffFrequency < 21000f;
             }
             PerceptionMix.Nature = Mathf.Lerp(c.natureGain, a.natureGain, b);
-            if (childMusic != null) childMusic.volume = c.musicVolume * Mathf.Clamp01(1f - b / 0.6f);
-            if (adultMusic != null) adultMusic.volume = a.musicVolume * Mathf.Clamp01((b - 0.4f) / 0.6f);
+            _childMusicVol = c.musicVolume * Mathf.Clamp01(1f - b / 0.6f);
+            _adultMusicVol = a.musicVolume * Mathf.Clamp01((b - 0.4f) / 0.6f);
+            ApplyMusicVolume();
+        }
+
+        void LateUpdate() => ApplyMusicVolume();
+
+        void ApplyMusicVolume()
+        {
+            if (childMusic != null) childMusic.volume = _childMusicVol * MusicDuck;
+            if (adultMusic != null) adultMusic.volume = _adultMusicVol * MusicDuck;
         }
 
         static void FadeParticles(ParticleSystem ps, ref float baseRate, float amount)

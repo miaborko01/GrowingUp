@@ -8,12 +8,16 @@ Every other slot currently has a synthesised placeholder (ProceduralAudio
 component, "Keep Existing Clip" = on). As soon as you assign a real clip, the placeholder is skipped.
 
 REAL RECORDINGS (in this folder)
-  World/House/VO_Mother_HaveFun             VO_Mother_HaveFun.mp3  "Go have fun, don't be late!"
+  World/House/VO_Mother_HaveFun             VO_Mother_HaveFun_Loud.wav  "Go have fun, sweetheart, don't be late!"
                                             (subtitle shown centred while she speaks; the same clip is
                                              reused, with echo, in the transformation)
-  World/House/DoorHinge/SFX_DoorClose       SFX_DoorSlam.mp3  front door slamming behind the child (intro).
-                                            HouseDoor "Close Sound Impact" = 0.45 s = where the bang is in
-                                            the clip, so it lands when the door hits the frame.
+  World/House/DoorHinge/SFX_DoorClose       SFX_DoorSlam_Loud.wav  front door slamming behind the child,
+                                            right after the mother's line. HouseDoor "Close Sound Impact"
+                                            = 0.45 s = where the bang is in the clip, so it lands when the
+                                            door hits the frame.
+  The *_Loud.wav files are louder copies (about +6 dB, soft-limited) of the original mp3s next to them.
+  While she speaks and the door slams, the intro dips the music to 20% and nature sounds to 60%
+  (IntroSequence -> Ducking).
 
 PLACEHOLDERS - replace when you have better sounds
   World/House/DoorHinge/DoorHandle/SFX_DoorLocked              adult tries the stuck/locked door

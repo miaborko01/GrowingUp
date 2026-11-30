@@ -7,7 +7,7 @@ namespace GrowingUp
     /// The transformation (step "GrowingUp"), started when the child eats the berry.
     ///  1. The rig grows 0.333 -> 1.0 (AgeController.GrowUp, 60 cm -> 1.8 m), Magic blends to Grey, music/butterflies fade.
     ///  2. Meanwhile: sparkles, flashes and waves of light that go from light to dark; the mother's
-    ///     voice echoes ("Go have fun, don't be late!") with children's laughter and voices.
+    ///     voice echoes ("Go have fun, sweetheart, don't be late!") with children's laughter and voices.
     ///  3. The sun sets (world time of day, not the player's perception).
     ///  4. Inner monologue: "Oh... just as tasty as I remember." The player turns around (towards the
     ///     house, where the sun is going down): "Oh, it's getting late. I should go home." "It's been so
@@ -51,7 +51,7 @@ namespace GrowingUp
         public float sunsetSeconds = 9f;
 
         [Header("Lines")]
-        public string echoLine = "<i>...go have fun... don't be late...</i>";
+        public string echoLine = "<i>...go have fun, sweetheart... don't be late...</i>";
         public string tastyLine = "<i>\"Oh... just as tasty as I remember.\"</i>";
         public string lateLine = "<i>\"Oh, it's getting late. I should go home.\"</i>";
         public string houseLine = "<i>\"It's been so long. I wonder if the old house is still there.\"</i>";

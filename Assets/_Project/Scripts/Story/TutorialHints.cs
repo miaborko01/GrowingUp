@@ -15,8 +15,8 @@ namespace GrowingUp
     /// during the intro, so the first hint (walking) comes a few seconds after the mother's line.
     /// Main quests win over side quests when zones overlap; otherwise the nearest object wins.
     ///
-    /// The hint is a small framed card with a "HINT" title in a corner of the view (head-locked, child of
-    /// the eye camera, part of the PLAYER). Story lines (mother's voice, inner monologue) stay in the
+    /// The hint is a small framed card with a "HINT" title pinned to the top-right corner of the screen
+    /// (head-locked, child of the eye camera, part of the PLAYER). Story lines (mother's voice, inner monologue) stay in the
     /// middle (Subtitles). Controls on this rig (Meta Comprehensive Interaction Rig): left stick = walk
     /// (click = run), right stick = turn (click = crouch), A = jump, Grip = grab. Texts are editable here.
     /// </summary>
@@ -52,11 +52,12 @@ namespace GrowingUp
 
         [Header("Card (corner of the view)")]
         public string title = "HINT";
-        [Tooltip("Where the card's outer corner sits, in eye space at adult size (x right, y up, z forward). " +
-                 "Scaled with the body like the subtitles. Default: upper right, inside the comfortable view.")]
-        public Vector3 cornerPosition = new Vector3(0.62f, 0.33f, 0.9f);
-        [Tooltip("Which corner of the card is placed at cornerPosition (1,1 = its top-right corner).")]
-        public Vector2 cardPivot = new Vector2(1f, 1f);
+        [Tooltip("Where the card's top-right corner is pinned on the screen (viewport: 0,0 = bottom-left, " +
+                 "1,1 = top-right). Worked out from the eye camera every frame, so it always sits in the top-right " +
+                 "corner of the view. Lower the numbers if the lens edge cuts it off in the headset.")]
+        public Vector2 screenCorner = new Vector2(0.94f, 0.94f);
+        [Tooltip("Distance of the card from the eyes (m at adult size, scaled with the body like the subtitles).")]
+        public float cardDistance = 0.9f;
         [Tooltip("Card width (m at adult size, 0.9 m from the eyes).")]
         public float cardWidth = 0.42f;
         public Color frameColour = new Color(1f, 0.82f, 0.45f, 0.95f);
@@ -98,6 +99,7 @@ namespace GrowingUp
 
         // ------------------------------------------------------------------ state
         RectTransform _card;
+        Camera _cam;
         CanvasGroup _group;
         TextMeshProUGUI _body;
         Hint _active;
@@ -143,11 +145,12 @@ namespace GrowingUp
             _group = go.AddComponent<CanvasGroup>();
             _group.interactable = false; _group.blocksRaycasts = false;
             _card = (RectTransform)go.transform;
-            _card.pivot = cardPivot;
+            _card.pivot = new Vector2(1f, 1f); // its top-right corner is the pinned point
             _card.sizeDelta = new Vector2(cardWidth * 1000f, 100f);
             _card.localScale = Vector3.one * 0.001f;
-            _card.localPosition = cornerPosition;
-            _card.localRotation = Quaternion.LookRotation(cornerPosition.normalized, Vector3.up); // turned to face the eye
+            _card.localRotation = Quaternion.identity; // flat to the view, like a screen overlay
+            _cam = eye.GetComponent<Camera>();
+            PinToCorner();
 
 
             // frame = the card's own image; the background sits inside it, 3 px in
@@ -245,6 +248,29 @@ namespace GrowingUp
             if (!_shown && _stillTime >= stillSeconds) Show();
             if (_shown && _group.alpha < 1f)
                 _group.alpha = Mathf.Min(1f, _group.alpha + Time.deltaTime / Mathf.Max(0.01f, fadeInSeconds));
+        }
+
+        void LateUpdate()
+        {
+            if (_card != null && _card.gameObject.activeSelf) PinToCorner();
+        }
+
+        /// Puts the card's top-right corner on the screen's top-right corner (screenCorner), at cardDistance in
+        /// front of the eyes. Uses the eye camera's real field of view, so it is the same corner on any display.
+        void PinToCorner()
+        {
+            if (_card == null) return;
+            Transform eye = _card.parent;
+            float d = cardDistance * eye.lossyScale.z; // world distance (the eye anchor is scaled with the body)
+            if (_cam != null)
+            {
+                Vector3 w = _cam.ViewportToWorldPoint(new Vector3(screenCorner.x, screenCorner.y, d));
+                _card.localPosition = eye.InverseTransformPoint(w);
+            }
+            else
+            {
+                _card.localPosition = new Vector3(0.6f, 0.35f, cardDistance);
+            }
         }
 
         void SetActiveHint(Hint h)
