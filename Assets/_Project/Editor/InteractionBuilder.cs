@@ -322,9 +322,10 @@ namespace GrowingUp.EditorTools
                     }
 
             // TWO rocks along the way (pushable), small and flat-topped so the 60 cm child can stand on them:
-            // low (top 0.17 m) then high (top 0.31 m) -> log top ~0.48 m. Child jump 0.3 m covers every step.
+            // low then high rock -> log top ~0.46 m. Child jump 0.3 m covers every step.
             var scrape = Sfx(root, "SFX_RockScrape", ProceduralAudio.Kind.Scrape, 0.5f, Vector3.zero, 6f);
-            Vector3[] sizes = { new Vector3(0.3f, 0.17f, 0.27f), new Vector3(0.3f, 0.31f, 0.27f) };
+            // 25% smaller than first built: tops 0.13 m and 0.23 m, still enough with the 0.3 m jump to the 0.46 m log
+            Vector3[] sizes = { new Vector3(0.225f, 0.1275f, 0.2025f), new Vector3(0.225f, 0.2325f, 0.2025f) };
             Vector3[] spots = { WorldBuilder.OnPath(2.0f, 0.5f), WorldBuilder.OnPath(3.1f, -0.6f) };
             var rocks = new PushableRock[2];
             for (int i = 0; i < 2; i++)
@@ -755,7 +756,7 @@ namespace GrowingUp.EditorTools
             halo.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var m = halo.main; m.loop = true; m.playOnAwake = false; m.simulationSpace = ParticleSystemSimulationSpace.Local;
             m.scalingMode = ParticleSystemScalingMode.Shape;
-            m.startLifetime = 1.6f; m.startSpeed = 0f; m.startSize = new ParticleSystem.MinMaxCurve(radius * 3.0f, radius * 3.6f);
+            m.startLifetime = 1.6f; m.startSpeed = 0f; m.startSize = new ParticleSystem.MinMaxCurve(radius * 1.8f, radius * 2.16f); // a thin halo
             m.startColor = new Color(col.r, col.g, col.b, 0.38f); m.maxParticles = 8;
             var em = halo.emission; em.rateOverTime = 3f;
             var sh = halo.shape; sh.enabled = false;

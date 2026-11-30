@@ -4,8 +4,9 @@ using UnityEngine;
 namespace GrowingUp
 {
     /// <summary>
-    /// White, slowly pulsing border (1 s) around something the player can use right now, so it is clear
-    /// what to interact with. Built at runtime as an inverted-hull copy of the object's biggest meshes
+    /// Slowly pulsing border (1 s) around something the player can use right now, so it is clear what to
+    /// interact with: WHITE for the main quests (rocks, stepping stones, berries, branches, bridge logs),
+    /// LIGHT PINK for the side interactions (some mushrooms, some dandelions, the teddy). Built at runtime as an inverted-hull copy of the object's biggest meshes
     /// (child objects named "Outline"), no colliders, no shadows. Shown only for the right age, during
     /// its story step, while the thing is still usable, and when the player is near.
     /// </summary>
@@ -13,7 +14,12 @@ namespace GrowingUp
     {
         public enum Who { Child, Adult, Any }
 
+        public static readonly Color MainWhite = Color.white;
+        public static readonly Color SidePink = new Color(1f, 0.7f, 0.86f, 1f);
+
         public Material outlineMaterial;
+        [Tooltip("White = main quest, light pink = side interaction.")]
+        public Color colour = Color.white;
         public Who forAge = Who.Any;
         [Tooltip("Only show while the story is at this step.")]
         public bool onlyDuringStep;
@@ -29,7 +35,7 @@ namespace GrowingUp
         [Tooltip("Only show when the player's head is within this distance (m).")]
         public float showDistance = 6f;
         [Tooltip("Border width relative to the object's size, clamped to [minWidth, maxWidth] metres.")]
-        public float relativeWidth = 0.035f, minWidth = 0.004f, maxWidth = 0.02f;
+        public float relativeWidth = 0.021f, minWidth = 0.0024f, maxWidth = 0.012f;
 
         readonly List<GameObject> _hulls = new List<GameObject>();
         bool _on = true;
@@ -61,7 +67,10 @@ namespace GrowingUp
                 go.transform.SetParent(r.transform, false);
                 go.AddComponent<MeshFilter>().sharedMesh = mf.sharedMesh;
                 var mr = go.AddComponent<MeshRenderer>();
-                mr.sharedMaterial = outlineMaterial;
+                // every sub-mesh gets the border (a mushroom cap is top + gills: one material would outline only one)
+                var mats = new Material[Mathf.Max(1, mf.sharedMesh.subMeshCount)];
+                for (int i = 0; i < mats.Length; i++) mats[i] = outlineMaterial;
+                mr.sharedMaterials = mats;
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 mr.receiveShadows = false;
                 mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
@@ -69,6 +78,7 @@ namespace GrowingUp
                 Vector3 s = r.bounds.size;
                 float size = Mathf.Min(s.x, Mathf.Min(s.y, s.z)) * 0.5f + Mathf.Max(s.x, Mathf.Max(s.y, s.z)) * 0.5f;
                 mpb.SetFloat("_Width", Mathf.Clamp(size * relativeWidth, minWidth, maxWidth));
+                mpb.SetColor("_Color", colour);
                 mr.SetPropertyBlock(mpb);
                 _hulls.Add(go);
             }

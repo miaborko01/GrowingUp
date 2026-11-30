@@ -6,6 +6,8 @@ namespace GrowingUp
     /// <summary>
     /// SIDE QUEST: glowing mushrooms along the path. Touching a mushroom as the CHILD (with a hand, or by
     /// bumping into it) makes it light up for a few seconds with a little "bling" and a puff of sparkles.
+    /// If "interactive" lists some mushrooms, only THOSE glow, react to touch and get the light pink side
+    /// interaction outline; the others are ordinary mushrooms. Empty = every mushroom (the fairy ring).
     /// One manager for all mushrooms under this object (cheap: one Update, distance checks only).
     /// The mushrooms' material must have _EMISSION enabled (the builder sets this up).
     /// </summary>
@@ -21,6 +23,11 @@ namespace GrowingUp
         public AudioSource bling;
         public ParticleSystem sparkle;
 
+        [Header("Which mushrooms are interactive")]
+        [Tooltip("Only these glow, react to touch and get a pink outline. Empty = all of them.")]
+        public Transform[] interactive;
+        public Material outlineMaterial;
+
         [Header("Magic idle glow (child only)")]
         [Tooltip("Soft bioluminescent glow every mushroom has for the child, breathing slowly.")]
         public float idleIntensity = 1.6f;
@@ -28,7 +35,7 @@ namespace GrowingUp
         [Tooltip("Each mushroom gets one of these tints (fairy colours).")]
         public Color[] idleTints = { new Color(0.45f, 1f, 0.8f), new Color(0.75f, 0.55f, 1f), new Color(1f, 0.55f, 0.85f), new Color(0.55f, 0.8f, 1f) };
 
-        class Shroom { public Renderer[] rends; public Bounds bounds; public float until; public float lit; public float phase; public Color tint; }
+        class Shroom { public bool on = true; public Renderer[] rends; public Bounds bounds; public float until; public float lit; public float phase; public Color tint; }
         readonly List<Shroom> _list = new List<Shroom>();
         MaterialPropertyBlock _mpb;
         OVRCameraRig _rig;
@@ -36,7 +43,7 @@ namespace GrowingUp
 
         void Start()
         {
-            _mpb = new MaterialPropertyBlock();
+            if (_mpb == null) _mpb = new MaterialPropertyBlock();
             _rig = FindAnyObjectByType<OVRCameraRig>();
             foreach (Transform t in transform)
             {
@@ -46,8 +53,17 @@ namespace GrowingUp
                 if (rs.Length == 0) continue;
                 var b = rs[0].bounds;
                 foreach (var r in rs) b.Encapsulate(r.bounds);
-                _list.Add(new Shroom { rends = rs, bounds = b, phase = Random.value * 6.2832f,
-                    tint = idleTints != null && idleTints.Length > 0 ? idleTints[_list.Count % idleTints.Length] : glowColor });
+                bool on = interactive == null || interactive.Length == 0 || System.Array.IndexOf(interactive, t) >= 0;
+                var s = new Shroom { on = on, rends = rs, bounds = b, phase = Random.value * 6.2832f,
+                    tint = idleTints != null && idleTints.Length > 0 ? idleTints[_list.Count % idleTints.Length] : glowColor };
+                _list.Add(s);
+                if (!on) { Apply(s, Color.black); continue; } // an ordinary mushroom: no glow, no touch
+                if (interactive != null && interactive.Length > 0 && outlineMaterial != null && t.GetComponent<InteractOutline>() == null)
+                {
+                    var o = t.gameObject.AddComponent<InteractOutline>();
+                    o.outlineMaterial = outlineMaterial; o.colour = InteractOutline.SidePink;
+                    o.forAge = InteractOutline.Who.Child; o.maxAuto = 2;
+                }
             }
         }
 
@@ -74,6 +90,7 @@ namespace GrowingUp
             float w = 6.2832f / Mathf.Max(0.5f, breathSeconds);
             foreach (var s in _list)
             {
+                if (!s.on) continue;
                 if (child && now > s.until - glowSeconds + 0.6f)
                 {
                     bool touched = false;
