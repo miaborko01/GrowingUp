@@ -101,14 +101,39 @@ namespace GrowingUp
         RectTransform _card;
         Camera _cam;
         CanvasGroup _group;
-        TextMeshProUGUI _body;
+        TextMeshProUGUI _body, _title;
         Hint _active;
+        string _messageTitle, _message;
         Vector3 _stillRef;
         float _stillTime;
         bool _shown;
 
         public Hint Active => _active;
         public bool Shown => _shown;
+        public static TutorialHints Instance { get; private set; }
+
+        void Awake() => Instance = this;
+        void OnDestroy() { if (Instance == this) Instance = null; }
+
+        /// Shows any message on the same corner card (e.g. the choice at the house door), for any age,
+        /// overriding the tutorial until ClearMessage().
+        public void ShowMessage(string cardTitle, string text)
+        {
+            if (_message == text && _messageTitle == cardTitle) return;
+            _messageTitle = cardTitle; _message = text;
+            _active = null; _stillTime = 0f;
+            if (_card == null) return;
+            _title.text = cardTitle; _body.text = text;
+            _group.alpha = 0f; _shown = true;
+            _card.gameObject.SetActive(true);
+        }
+
+        public void ClearMessage()
+        {
+            if (_message == null) return;
+            _message = _messageTitle = null;
+            Hide();
+        }
 
         void Start()
         {
@@ -118,7 +143,8 @@ namespace GrowingUp
             _glow = FindObjectsByType<GlowMushrooms>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             foreach (var g in _glow)
                 foreach (Transform c in g.transform)
-                    if (c.GetComponentInChildren<Renderer>() != null) _shrooms.Add(c);
+                    if (c.GetComponentInChildren<MeshRenderer>() != null || c.GetComponentInChildren<SkinnedMeshRenderer>() != null)
+                        _shrooms.Add(c); // real mushrooms only (not the sparkle effect parked at the origin)
             _dandelions = FindObjectsByType<Dandelion>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             _log = FindAnyObjectByType<LogCrossing>(FindObjectsInactive.Include);
             _river = FindAnyObjectByType<RiverCrossing>(FindObjectsInactive.Include);
@@ -176,9 +202,9 @@ namespace GrowingUp
             TMP_FontAsset font = null;
             var sub = Subtitles.Instance;
             if (sub != null && sub.text != null) font = sub.text.font;
-            var head = Label(bgGo.transform, "Title", font, 24f, titleColour, FontStyles.Bold);
-            head.text = title;
-            head.characterSpacing = 12f;
+            _title = Label(bgGo.transform, "Title", font, 24f, titleColour, FontStyles.Bold);
+            _title.text = title;
+            _title.characterSpacing = 12f;
             _body = Label(bgGo.transform, "Text", font, 32f, textColour, FontStyles.Normal);
             _body.textWrappingMode = TextWrappingModes.Normal;
 
@@ -214,6 +240,12 @@ namespace GrowingUp
         // ------------------------------------------------------------------ update
         void Update()
         {
+            if (_message != null)
+            {
+                if (_card != null && _group.alpha < 1f)
+                    _group.alpha = Mathf.Min(1f, _group.alpha + Time.deltaTime / Mathf.Max(0.01f, fadeInSeconds));
+                return;
+            }
             var age = AgeController.Instance;
             var story = StoryManager.Instance;
             // nothing during the intro (door + mother's line) or once the child grows up
@@ -284,6 +316,7 @@ namespace GrowingUp
         void Show()
         {
             _shown = true;
+            _title.text = title;
             _body.text = _active.text;
             _group.alpha = 0f;
             _card.gameObject.SetActive(true);

@@ -878,8 +878,7 @@ namespace GrowingUp.EditorTools
             if (gu == null) gu = story.Find("GrowingUp").gameObject.AddComponent<GrowingUpSequence>();
             gu.lightWaves = waves; gu.sparkles = spark;
             gu.motherEcho = echoSrc; gu.introMotherVoice = houseVo;
-            gu.laughter = Voice("SFX_ChildrenLaughter", ProceduralAudio.Kind.Laughter, 0.55f, false, true);
-            gu.voices = Voice("SFX_ChildrenVoices", ProceduralAudio.Kind.ChildVoices, 0.5f, true, false);
+            gu.laughter = Voice("SFX_ChildrenLaughter", ProceduralAudio.Kind.Laughter, 0.55f, false, false); // volume faded by GrowingUpSequence
             gu.shimmer = Voice("SFX_TransformShimmer", ProceduralAudio.Kind.Shimmer, 0.6f, false, true);
             gu.sun = GameObject.Find("Sun").GetComponent<Light>();
             gu.house = GameObject.Find("World/House").transform;

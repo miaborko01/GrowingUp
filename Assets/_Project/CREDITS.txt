@@ -23,3 +23,13 @@ This work is based on "Комар" (https://sketchfab.com/3d-models/6d3729612cae
 
 Flying mosquito sound (Assets/freesound_community-flying-mosquito-105770.mp3)
 From freesound_community (sound 105770). License: TODO - check the license on the download page.
+
+Sounds added for the intro, transformation and ending (Assets/_Project/Audio, original file names in brackets)
+Source and license: TODO - add where each was downloaded from and its license.
+  VO_Mother_HaveFun.mp3        ("mom voice.mp3")
+  SFX_DoorSlam.mp3             ("wooden_door_slamming_#1-1795795392546.mp3")
+  SFX_DoorOpen.mp3             ("entering the door.mp3")
+  SFX_FairyRingChimes.mp3      ("chimes-7035.mp3")
+  AMB_MourningDove.mp3         ("dragon-studio-the-mourning-dove-335483.mp3", by Dragon Studio)
+  SFX_ChildrenGiggling.mp3     ("virtual_vibes-children-giggling-kids-laughing-hd-378111.mp3", by Virtual Vibes)
+  SFX_TeddyBoyGiggle.mp3       ("virtualzero-boy-giggling-playful-laugh-hd-379353.mp3", by VirtualZero)

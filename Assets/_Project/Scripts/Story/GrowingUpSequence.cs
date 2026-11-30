@@ -7,14 +7,15 @@ namespace GrowingUp
     /// The transformation (step "GrowingUp"), started when the child eats the berry.
     ///  1. The rig grows 0.333 -> 1.0 (AgeController.GrowUp, 60 cm -> 1.8 m), Magic blends to Grey, music/butterflies fade.
     ///  2. Meanwhile: sparkles, flashes and waves of light that go from light to dark; the mother's
-    ///     voice echoes ("Go have fun, sweetheart, don't be late!") with children's laughter and voices.
+    ///     voice echoes ("Go have fun, sweetheart, don't be late!") over children giggling and the shimmer:
+    ///     the three overlap into one wave of nostalgia.
     ///  3. The sun sets (world time of day, not the player's perception).
     ///  4. Inner monologue: "Oh... just as tasty as I remember." The player turns around (towards the
     ///     house, where the sun is going down): "Oh, it's getting late. I should go home." "It's been so
     ///     long. I wonder if the old house is still there." -> AdultReturn.
     ///
-    /// PLACEHOLDER AUDIO: VO_Mother_Echo (uses the mother's clip from the intro if one is set),
-    /// SFX_ChildrenLaughter, SFX_ChildrenVoices, SFX_TransformShimmer.
+    /// AUDIO: VO_Mother_Echo (reuses the intro's VO_Mother_HaveFun clip, with echo + reverb),
+    /// SFX_ChildrenLaughter (Audio/SFX_ChildrenGiggling_Loud.wav), SFX_TransformShimmer (synthesised).
     /// </summary>
     public class GrowingUpSequence : MonoBehaviour, IStoryStation
     {
@@ -34,8 +35,9 @@ namespace GrowingUp
 
         [Header("Audio (placeholders)")]
         public AudioSource motherEcho;
+        [Tooltip("SFX_ChildrenLaughter - children giggling, faded in and out over the transformation.")]
         public AudioSource laughter;
-        public AudioSource voices;
+        [Range(0f, 1f)] public float laughterVolume = 0.85f;
         public AudioSource shimmer;
         [Tooltip("The mother's line in the intro (its clip is reused for the echo).")]
         public AudioSource introMotherVoice;
@@ -128,8 +130,7 @@ namespace GrowingUp
         {
             if (shimmer != null) shimmer.Play();
             yield return new WaitForSeconds(0.6f);
-            if (laughter != null) laughter.Play();
-            if (voices != null) { voices.volume = 0f; voices.Play(); StartCoroutine(FadeVoices()); }
+            if (laughter != null) { laughter.volume = 0f; laughter.Play(); StartCoroutine(FadeLaughter()); }
             yield return new WaitForSeconds(0.8f);
             PlayEcho();
             yield return new WaitForSeconds(3.2f);
@@ -143,17 +144,18 @@ namespace GrowingUp
             Say(echoLine, 2.6f); // shown always: the real line is missing until a recording is dropped in
         }
 
-        IEnumerator FadeVoices()
+        /// The giggling swells in, stays under the mother's echo, then fades away as the light darkens.
+        IEnumerator FadeLaughter()
         {
-            float d = growDuration;
+            float d = growDuration + 1f;
             for (float t = 0f; t < d; t += Time.deltaTime)
             {
-                if (voices == null) yield break;
+                if (laughter == null) yield break;
                 float k = t / d;
-                voices.volume = 0.55f * Mathf.Clamp01(k * 4f) * Mathf.Clamp01((1f - k) * 2.5f);
+                laughter.volume = laughterVolume * Mathf.Clamp01(k * 4f) * Mathf.Clamp01((1f - k) * 2.5f);
                 yield return null;
             }
-            if (voices != null) voices.Stop();
+            if (laughter != null) laughter.Stop();
         }
 
         IEnumerator Effects()
@@ -250,7 +252,7 @@ namespace GrowingUp
             DynamicGI.UpdateEnvironment();
             if (ScreenOverlay.Instance != null) ScreenOverlay.Instance.Set(Color.clear);
             if (sparkles != null) sparkles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            if (voices != null) voices.Stop();
+            if (laughter != null) laughter.Stop();
         }
     }
 }

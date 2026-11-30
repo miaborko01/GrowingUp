@@ -1,14 +1,13 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.Events;
 
 namespace GrowingUp
 {
     /// <summary>
     /// The front door of the house (on World/House/DoorHinge). Part of the world; it never changes per age.
-    ///  - Intro: it stands open, then CloseBehindChild() shuts it with the door-close sound.
-    ///  - Afterwards it stays shut. The ADULT reaching for the handle or pushing against it plays a
-    ///    stuck/locked rattle; onAdultTriedDoor is the hook for the ending (Phase 3).
+    ///  - Intro: it stands open, then CloseBehindChild() slams it shut (SFX_DoorClose) after the mother's line.
+    ///  - Afterwards it stays shut until the ending: if the ADULT chooses to open it (EndingSequence),
+    ///    OpenSlowly() swings it open with the creak (SFX_DoorOpen).
     /// </summary>
     public class HouseDoor : MonoBehaviour
     {
@@ -19,36 +18,31 @@ namespace GrowingUp
         [Tooltip("Start open (the intro closes it behind the child). Off = start closed.")]
         public bool startOpen = true;
         public float closeTime = 0.45f;
+        [Tooltip("Seconds the door takes to creak open at the ending.")]
+        public float openTime = 2.6f;
+        [Tooltip("How far it opens at the ending (degrees): old and stiff, not all the way.")]
+        public float endingOpenAngle = 75f;
         public Transform handle;
+        [Tooltip("A hand this close to the handle (m, world) counts as reaching for it.")]
+        public float handReach = 0.22f;
 
-        [Header("Sounds (placeholders: drop real clips on these AudioSources)")]
-        [Tooltip("SFX_DoorClose - played when the door shuts behind the child.")]
+        [Header("Sounds")]
+        [Tooltip("SFX_DoorClose - Audio/SFX_DoorSlam_Loud.wav, the slam behind the child.")]
         public AudioSource closeSound;
         [Tooltip("Seconds into the close sound's clip where the bang is. The clip starts that much before the door " +
                  "hits the frame, so the bang matches the slam (0 = play when the door is shut).")]
         public float closeSoundImpact = 0f;
-        [Tooltip("SFX_DoorLocked - the adult tries the stuck door.")]
-        public ProceduralAudio lockedSound;
+        [Tooltip("SFX_DoorOpen - Audio/SFX_DoorOpen_Loud.wav, the old door creaking open at the ending.")]
+        public AudioSource openSound;
 
-        [Header("Trying the locked door (adult)")]
-        public float handReach = 0.22f;
-        public float bodyReach = 0.55f;
-        public float cooldown = 1.5f;
-
-        [Header("Hooks")]
-        [Tooltip("Invoked every time the ADULT tries the locked door. Ending sequence goes here (Phase 3).")]
-        public UnityEvent onAdultTriedDoor;
-        public int AdultAttempts { get; private set; }
         public bool IsClosed { get; private set; }
+        public bool IsOpening { get; private set; }
 
         OVRCameraRig _rig;
-        Transform _doorPanel;
-        float _nextTry, _baseAngle;
-        Coroutine _rattle;
+        float _baseAngle;
 
         void Awake()
         {
-            _doorPanel = transform.Find("Door");
             SetAngle(startOpen ? openAngle : closedAngle);
             IsClosed = !startOpen;
         }
@@ -63,7 +57,7 @@ namespace GrowingUp
         }
 
         /// Instant (debug skip).
-        public void SetClosedImmediate() { StopAllCoroutines(); SetAngle(closedAngle); IsClosed = true; }
+        public void SetClosedImmediate() { StopAllCoroutines(); SetAngle(closedAngle); IsClosed = true; IsOpening = false; }
 
         IEnumerator CloseRoutine()
         {
@@ -89,60 +83,43 @@ namespace GrowingUp
             if (!played && closeSound != null) closeSound.Play();
         }
 
-        void SetAngle(float a)
+        /// Ending: the adult chose to open the door. It creaks open slowly (stiff, old hinges).
+        public void OpenSlowly()
         {
-            _baseAngle = a;
-            transform.localRotation = Quaternion.Euler(0f, a, 0f);
+            if (!IsClosed || IsOpening) return;
+            StartCoroutine(OpenRoutine());
         }
 
-        void Update()
+        IEnumerator OpenRoutine()
         {
-            var age = AgeController.Instance;
-            if (!IsClosed || age == null || _rig == null || age.CurrentAge != Age.Adult || age.IsTransitioning) return;
-            if (Time.time < _nextTry) return;
-
-            bool tried = false;
-            if (handle != null && (Near(_rig.leftHandAnchor, handle.position, handReach) || Near(_rig.rightHandAnchor, handle.position, handReach))) tried = true;
-            if (!tried && _doorPanel != null)
+            IsOpening = true;
+            if (openSound != null) openSound.Play();
+            float from = _baseAngle, dur = Mathf.Max(0.01f, openTime);
+            for (float t = 0f; t < 1f; t += Time.deltaTime / dur)
             {
-                Vector3 d = _rig.centerEyeAnchor.position - _doorPanel.position; d.y = 0f;
-                if (d.magnitude < bodyReach + 0.15f) tried = true;
+                // a stiff first jolt, then a slow, smooth swing
+                float k = t < 0.12f ? Mathf.SmoothStep(0f, 0.08f, t / 0.12f) : Mathf.Lerp(0.08f, 1f, Mathf.SmoothStep(0f, 1f, (t - 0.12f) / 0.88f));
+                SetAngle(Mathf.Lerp(from, endingOpenAngle, k));
+                yield return null;
             }
-            if (tried) TryLockedDoor();
+            SetAngle(endingOpenAngle);
+            IsClosed = false;
+            IsOpening = false;
+        }
+
+        /// True while one of the player's hands is at the door handle.
+        public bool HandAtHandle()
+        {
+            if (_rig == null || handle == null) return false;
+            return Near(_rig.leftHandAnchor, handle.position, handReach) || Near(_rig.rightHandAnchor, handle.position, handReach);
         }
 
         static bool Near(Transform t, Vector3 p, float r) => t != null && t.gameObject.activeInHierarchy && (t.position - p).sqrMagnitude < r * r;
 
-        /// Can also be called from an interaction event (e.g. a Poke on the handle).
-        public void TryLockedDoor()
+        void SetAngle(float a)
         {
-            var age = AgeController.Instance;
-            if (age != null && age.CurrentAge != Age.Adult) return;
-            _nextTry = Time.time + cooldown;
-            AdultAttempts++;
-            if (lockedSound != null) lockedSound.PlayOneShot();
-            if (_rattle != null) StopCoroutine(_rattle);
-            _rattle = StartCoroutine(Rattle());
-            OVRInput.SetControllerVibration(0.3f, 0.4f, OVRInput.Controller.Touch);
-            Invoke(nameof(StopHaptics), 0.25f);
-            onAdultTriedDoor?.Invoke();
-        }
-
-        void StopHaptics() => OVRInput.SetControllerVibration(0f, 0f, OVRInput.Controller.Touch);
-
-        IEnumerator Rattle()
-        {
-            float[] hits = { 0f, 0.16f, 0.30f };
-            float start = Time.time;
-            while (Time.time - start < 0.45f)
-            {
-                float t = Time.time - start, jolt = 0f;
-                foreach (var h in hits) { float u = t - h; if (u >= 0f && u < 0.1f) jolt += Mathf.Sin(u / 0.1f * Mathf.PI) * 1.2f; }
-                transform.localRotation = Quaternion.Euler(0f, _baseAngle + jolt, 0f);
-                yield return null;
-            }
-            transform.localRotation = Quaternion.Euler(0f, _baseAngle, 0f);
-            _rattle = null;
+            _baseAngle = a;
+            transform.localRotation = Quaternion.Euler(0f, a, 0f);
         }
     }
 }
