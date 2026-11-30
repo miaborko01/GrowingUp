@@ -9,7 +9,7 @@ namespace GrowingUp
     public class MouthZone : MonoBehaviour
     {
         public static MouthZone Instance { get; private set; }
-        [Tooltip("Radius in rig-local units (scaled by the body: child 0.2 -> 0.03 m).")]
+        [Tooltip("Radius in rig-local units (scaled by the body: child 0.333 -> 0.05 m).")]
         public float radius = 0.15f;
 
         void Awake() => Instance = this;

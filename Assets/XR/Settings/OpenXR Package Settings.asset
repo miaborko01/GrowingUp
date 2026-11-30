@@ -814,9 +814,6 @@ MonoBehaviour:
   customRuntimeLoaderName: 
   enableSubsampledLayout: 0
   useEyeTracking: 1
-  m_SkipFDMForFinalPassesSRP: 0
-  m_SkipFDMForFinalPassesSRPOverridden: 0
-  m_EnableDynamicFoveation: 0
 --- !u!114 &-4259779901006915029
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1780,7 +1777,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5019471fb2174e5c852ecd4047163007, type: 3}
   m_Name: HandInteractionProfile Android
   m_EditorClassIdentifier: Unity.XR.OpenXR::UnityEngine.XR.OpenXR.Features.Interactions.HandInteractionProfile
-  m_enabled: 0
+  m_enabled: 1
   nameUi: Hand Interaction Profile
   version: 0.0.1
   featureIdInternal: com.unity.openxr.feature.input.handinteraction
@@ -1854,10 +1851,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.XR.OpenXR::UnityEngine.XR.OpenXR.OpenXRSettings
   features:
   - {fileID: -4885259800376031094}
-  - {fileID: 2447017791208422868}
-  - {fileID: 7724057583527034411}
-  - {fileID: 6249217829321022075}
-  - {fileID: -8048287908908071485}
   - {fileID: 3398653313545336487}
   - {fileID: -8470690290514390792}
   - {fileID: 5499212435831424871}
@@ -2187,22 +2180,6 @@ MonoBehaviour:
   - {fileID: -6694467155218772493}
   - {fileID: 2824784933993137974}
   - {fileID: 6800251789946562616}
-  - {fileID: -8143728558748205267}
-  - {fileID: 6600357606168262294}
-  - {fileID: -292689257246794934}
-  - {fileID: 4308534856684668545}
-  - {fileID: 8681806906861598527}
-  - {fileID: 1991156577621345169}
-  - {fileID: 5525823279704624399}
-  - {fileID: 6123454599874694617}
-  - {fileID: -4641549202978036340}
-  - {fileID: 5751267984016262577}
-  - {fileID: -1696492330391189157}
-  - {fileID: 4287614611559593533}
-  - {fileID: 8030569242987517424}
-  - {fileID: 5900036875141298092}
-  - {fileID: -2303064034977292131}
-  - {fileID: 2887230848599414067}
   customLoaderName: 
   m_renderMode: 1
   m_latencyOptimization: 1
@@ -2859,9 +2836,6 @@ MonoBehaviour:
   customRuntimeLoaderName: 
   enableSubsampledLayout: 0
   useEyeTracking: 1
-  m_SkipFDMForFinalPassesSRP: 0
-  m_SkipFDMForFinalPassesSRPOverridden: 0
-  m_EnableDynamicFoveation: 0
 --- !u!114 &8681806906861598527
 MonoBehaviour:
   m_ObjectHideFlags: 0

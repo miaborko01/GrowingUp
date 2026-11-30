@@ -42,7 +42,7 @@ namespace GrowingUp
         public AudioLowPassFilter listenerLowPass;
 
         [Header("Camera")]
-        [Tooltip("Eye camera near clip plane at adult size (m); scaled by the rig scale (child 0.2 -> 0.01 m).")]
+        [Tooltip("Eye camera near clip plane at adult size (m); scaled by the rig scale (child 0.333 -> 0.017 m).")]
         public float adultNearClip = 0.05f;
 
         [Header("Debug")]

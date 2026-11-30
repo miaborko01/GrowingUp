@@ -5,7 +5,7 @@ namespace GrowingUp
 {
     /// <summary>
     /// The transformation (step "GrowingUp"), started when the child eats the berry.
-    ///  1. The rig grows 0.2 -> 1.0 (AgeController.GrowUp), Magic blends to Grey, music/butterflies fade.
+    ///  1. The rig grows 0.333 -> 1.0 (AgeController.GrowUp, 60 cm -> 1.8 m), Magic blends to Grey, music/butterflies fade.
     ///  2. Meanwhile: sparkles, flashes and waves of light that go from light to dark; the mother's
     ///     voice echoes ("Go have fun, don't be late!") with children's laughter and voices.
     ///  3. The sun sets (world time of day, not the player's perception).

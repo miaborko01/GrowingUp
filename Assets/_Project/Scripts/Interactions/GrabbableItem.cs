@@ -36,29 +36,8 @@ namespace GrowingUp
             if (planted) Body.constraints = RigidbodyConstraints.FreezeAll;
         }
 
-        [Tooltip("While held, the object doesn't push the player's own body (a berry or dandelion at the mouth, a rock being dragged).")]
-        public bool ghostWhileHeld = false; // not used any more (see Update)
-        /// Layer the player's body ignores (same as RiverBridge.CarriedLayer).
-        public const int HeldLayer = 4;
-        GameObject[] _solidObjs; int[] _solidLayers; bool _ghost;
-
-        void SetGhost(bool on)
-        {
-            if (_solidObjs == null)
-            {
-                var list = new System.Collections.Generic.List<GameObject>();
-                foreach (var c in GetComponentsInChildren<Collider>(true)) if (!c.isTrigger && !list.Contains(c.gameObject)) list.Add(c.gameObject);
-                _solidObjs = list.ToArray(); _solidLayers = new int[_solidObjs.Length];
-                for (int i = 0; i < _solidObjs.Length; i++) _solidLayers[i] = _solidObjs[i].layer;
-            }
-            _ghost = on;
-            for (int i = 0; i < _solidObjs.Length; i++) if (_solidObjs[i] != null) _solidObjs[i].layer = on ? HeldLayer : _solidLayers[i];
-        }
-
         void Update()
         {
-            // (switching layers while held made Meta's grab drop the object, so held objects stay as they are)
-            if (_ghost) SetGhost(false);
             if (Locked) return;
             HeldSeconds = IsHeld ? HeldSeconds + Time.deltaTime : 0f;
             if (IsHeld && !WasEverGrabbed)
@@ -86,7 +65,7 @@ namespace GrowingUp
             SetGrabEnabled(false);
         }
 
-        /// Remove from the world (eaten seed / berry).
+        /// Remove from the world (an eaten berry).
         public void Consume()
         {
             Locked = true;
@@ -94,7 +73,6 @@ namespace GrowingUp
             gameObject.SetActive(false);
         }
 
-        /// Remembered layers are restored when let go (bridge logs handle their own layer).
         public void SetGrabEnabled(bool on)
         {
             foreach (var mb in GetComponentsInChildren<MonoBehaviour>(true))

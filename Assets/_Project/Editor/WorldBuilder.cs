@@ -9,7 +9,7 @@ namespace GrowingUp.EditorTools
     /// Builds the static world for "Growing Up" (Phase 1). Menu: Growing Up/Rebuild World.
     /// Everything lives under the "World" root and is deterministic (fixed seed), so it can be re-run
     /// after tweaking the layout numbers below. The world is the SAME for both ages; it is sized so the
-    /// tiny child (eye ~0.35 m) has tall grass towering over them, and the adult sees an ordinary meadow.
+    /// 60 cm child (eye ~0.56 m) has tall grass towering over them, and the adult sees an ordinary meadow.
     ///
     /// Path order (z, metres from the house door): glowing mushrooms all along -> fallen LOG (rock
     /// staircase) -> DANDELION field (left) -> RIVER (stepping stones a bit to the right) -> BUSH TUNNEL
@@ -570,7 +570,7 @@ namespace GrowingUp.EditorTools
             }
 
             // Tall grass, flowers and mushrooms along the path edges: knee-high for the adult, towering over the
-            // tiny child (eye ~0.35 m). No colliders on grass/flowers, so the child walks through them.
+            // 60 cm child (eye ~0.56 m). No colliders on grass/flowers, so the child walks through them.
             for (int k = 0; k < 900; k++)
             {
                 float z = R(-0.8f, PathEndZ + 4f);

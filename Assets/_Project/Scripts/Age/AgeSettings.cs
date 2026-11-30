@@ -31,8 +31,6 @@ namespace GrowingUp
         public float maxStep = 0.3f;
         [Tooltip("Jump height in metres (A/X button, Meta locomotion block). 0 = jump off.")]
         public float jumpHeight = 0f;
-        [Tooltip("Highest the feet may stand above the forest floor (m): rock staircase + log, nothing higher.")]
-        public float maxClimbHeight = 0.6f;
 
         [Header("Body (the dark figure you see when looking down)")]
         public Color bodyTop = new Color(0.035f, 0.035f, 0.04f);    // shirt, sleeves
