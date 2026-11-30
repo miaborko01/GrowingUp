@@ -5,9 +5,10 @@ using UnityEngine;
 namespace GrowingUp
 {
     /// <summary>
-    /// Head-locked subtitle line in front of the player (child of CenterEyeAnchor, so it scales with the
-    /// player and is always readable). Used for the mother's voice line, also as a stand-in until the real
-    /// recording is dropped in.
+    /// Head-locked story text in the middle of the view (child of CenterEyeAnchor, so it scales with the
+    /// player and moves with the head): the mother's line, the inner monologue, the final question, the end
+    /// text. It is always drawn on top of everything (no depth test), so walls, the house or the teddy can
+    /// never cover it, wherever the player stands or looks.
     /// </summary>
     public class Subtitles : MonoBehaviour
     {
@@ -21,6 +22,7 @@ namespace GrowingUp
             Instance = this;
             if (text == null) text = GetComponent<TextMeshPro>();
             if (text != null) { text.text = ""; text.alpha = 0f; }
+            DrawOnTop();
         }
 
         void OnDestroy() { if (Instance == this) Instance = null; }
@@ -32,7 +34,7 @@ namespace GrowingUp
             _co = StartCoroutine(ShowRoutine(line, seconds));
         }
 
-        /// Render above the ScreenOverlay (end text on black), ignoring depth.
+        /// Render above everything, including the ScreenOverlay (flashes, the end fade), ignoring depth.
         public void DrawOnTop()
         {
             if (text == null) return;
