@@ -96,15 +96,22 @@ namespace GrowingUp.EditorTools
 
             // --- windows
             var win = new GameObject("Windows").transform; win.SetParent(house, false);
-            Window(win, new Vector3(-1.9f, 1.45f, Front + 0.005f), Quaternion.identity, M.glass, M.timber, true);
+            Window(win, new Vector3(-1.9f, 1.45f, Front + 0.005f), Quaternion.identity, M.glass, M.timber, false);
             Window(win, new Vector3(1.9f, 1.45f, Front + 0.005f), Quaternion.identity, M.glass, M.timber, false);
             Window(win, new Vector3(0f, 1.45f, Back - 0.005f), Quaternion.Euler(0, 180, 0), M.glass, M.timber, false);
             Window(win, new Vector3(-W * 0.5f - 0.005f, 1.45f, cz), Quaternion.Euler(0, -90, 0), M.glass, M.timber, false);
-            Window(win, new Vector3(W * 0.5f + 0.005f, 1.45f, cz), Quaternion.Euler(0, 90, 0), M.glass, M.timber, true);
+            Window(win, new Vector3(W * 0.5f + 0.005f, 1.45f, cz), Quaternion.Euler(0, 90, 0), M.glass, M.timber, false); // no boarded-up windows
 
             // --- weathering: rising damp band, mould blotches, cracks (outside faces)
             var wx = new GameObject("Weathering").transform; wx.SetParent(house, false);
-            void Face(Vector3 origin, Vector3 right, Vector3 normal, float width, bool skipDoor)
+            // windows stay clean: no mould or cracks over them (u = window centres along each face, y 0.75..2.15)
+            bool OnWindow(float u, float y, float half, float[] winU)
+            {
+                if (y + half < 0.75f || y - half > 2.15f) return false;
+                foreach (var w in winU) if (Mathf.Abs(u - w) < 0.4f + half + 0.1f) return true;
+                return false;
+            }
+            void Face(Vector3 origin, Vector3 right, Vector3 normal, float width, bool skipDoor, float[] winU)
             {
                 var rot = Quaternion.LookRotation(normal);
                 // damp band along the bottom
@@ -120,21 +127,25 @@ namespace GrowingUp.EditorTools
                     if (skipDoor && Mathf.Abs(u) < DoorHalf + 0.25f) continue;
                     float y = k < 8 ? R(0.2f, 1.1f) : R(1.9f, H - 0.15f); // mould low + under the eaves
                     float s = R(0.15f, 0.55f);
-                    Box("Mould", wx, origin + right * u + Vector3.up * y + normal * 0.016f, new Vector3(s, s * R(0.6f, 1.4f), 0.01f), M.mould, false, false,
-                        rot * Quaternion.Euler(0, 0, R(0, 90)));
+                    float aspect = R(0.6f, 1.4f), spin = R(0, 90);
+                    if (OnWindow(u, y, s * 0.7f, winU)) continue;
+                    Box("Mould", wx, origin + right * u + Vector3.up * y + normal * 0.016f, new Vector3(s, s * aspect, 0.01f), M.mould, false, false,
+                        rot * Quaternion.Euler(0, 0, spin));
                 }
                 for (int k = 0; k < 3; k++)
                 {
                     float u = R(-width * 0.4f, width * 0.4f);
                     if (skipDoor && Mathf.Abs(u) < DoorHalf + 0.3f) continue;
-                    Box("Crack", wx, origin + right * u + Vector3.up * R(0.8f, 2.2f) + normal * 0.02f, new Vector3(0.03f, R(0.4f, 0.9f), 0.01f), M.crack, false, false,
-                        rot * Quaternion.Euler(0, 0, R(-35f, 35f)));
+                    float cy = R(0.8f, 2.2f), len = R(0.4f, 0.9f), tilt = R(-35f, 35f);
+                    if (OnWindow(u, cy, len * 0.5f, winU)) continue;
+                    Box("Crack", wx, origin + right * u + Vector3.up * cy + normal * 0.02f, new Vector3(0.03f, len, 0.01f), M.crack, false, false,
+                        rot * Quaternion.Euler(0, 0, tilt));
                 }
             }
-            Face(new Vector3(0, 0, Front), Vector3.right, Vector3.forward, W, true);
-            Face(new Vector3(0, 0, Back), Vector3.left, Vector3.back, W, false);
-            Face(new Vector3(-W * 0.5f, 0, cz), Vector3.forward, Vector3.left, D, false);
-            Face(new Vector3(W * 0.5f, 0, cz), Vector3.back, Vector3.right, D, false);
+            Face(new Vector3(0, 0, Front), Vector3.right, Vector3.forward, W, true, new[] { -1.9f, 1.9f });
+            Face(new Vector3(0, 0, Back), Vector3.left, Vector3.back, W, false, new[] { 0f });
+            Face(new Vector3(-W * 0.5f, 0, cz), Vector3.forward, Vector3.left, D, false, new[] { 0f });
+            Face(new Vector3(W * 0.5f, 0, cz), Vector3.back, Vector3.right, D, false, new[] { 0f });
 
             // A leaning old rain barrel and a broken board by the door
             var barrel = Prim(PrimitiveType.Cylinder, "RainBarrel", house, new Vector3(-2.6f, 0.45f, Front + 0.55f), new Vector3(0.6f, 0.45f, 0.6f), M.timber, true);

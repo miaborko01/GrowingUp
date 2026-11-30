@@ -4,14 +4,12 @@ namespace GrowingUp
 {
     /// <summary>
     /// Shows things only to one age, following the age blend (0 child .. 1 adult):
-    ///  - childOnly: the child's magic (fairy-ring glow, motes, the cosy cabin) - hidden for the adult;
-    ///  - adultOnly: what the grown-up sees instead (the old, weathered cabin) - hidden for the child;
+    ///  - childOnly: the child's magic (fairy-ring glow, motes...) - hidden for the adult;
     ///  - adultOnlySounds: dusk sounds (owls) that fade in as the player grows up.
     /// </summary>
     public class AgeGate : MonoBehaviour
     {
         public GameObject[] childOnly;
-        public GameObject[] adultOnly;
         public AudioSource[] adultOnlySounds;
         public float adultVolume = 0.6f;
 
@@ -25,8 +23,6 @@ namespace GrowingUp
             _last = b;
             if (childOnly != null)
                 foreach (var g in childOnly) if (g != null && g.activeSelf != (b < 0.5f)) g.SetActive(b < 0.5f);
-            if (adultOnly != null)
-                foreach (var g in adultOnly) if (g != null && g.activeSelf != (b >= 0.5f)) g.SetActive(b >= 0.5f);
             if (adultOnlySounds != null)
                 foreach (var s in adultOnlySounds)
                 {
