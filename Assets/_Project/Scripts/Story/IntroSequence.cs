@@ -8,8 +8,8 @@ namespace GrowingUp
     /// door shuts (the cue to turn around and look at the house), then the mother calls from inside:
     /// "Go have fun, don't be late!". Then the story moves on to the first main quest (the Log).
     ///
-    /// PLACEHOLDER AUDIO: drop the real recording on the "VO_Mother_HaveFun" AudioSource (inside the house).
-    /// While it is empty the line is only shown as a subtitle.
+    /// Audio: Audio/VO_Mother_HaveFun.mp3 on the "VO_Mother_HaveFun" AudioSource (inside the house) and
+    /// Audio/SFX_DoorSlam.mp3 on the door's SFX_DoorClose. Without a voice clip the line is only a subtitle.
     /// </summary>
     public class IntroSequence : MonoBehaviour, IStoryStation
     {
@@ -42,11 +42,12 @@ namespace GrowingUp
             }
             yield return new WaitForSeconds(delayBeforeVoice);
 
+            // the line stays on screen (centred) for as long as she speaks, plus a moment to finish reading
             float len = subtitleSeconds;
             if (motherVoice != null && motherVoice.clip != null)
             {
                 motherVoice.Play();
-                len = Mathf.Max(len, motherVoice.clip.length + 0.5f);
+                len = motherVoice.clip.length + 1f;
             }
             if (Subtitles.Instance != null) Subtitles.Instance.Show(motherLine, len);
             yield return new WaitForSeconds(len);

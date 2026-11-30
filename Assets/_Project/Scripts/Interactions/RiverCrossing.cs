@@ -6,9 +6,9 @@ namespace GrowingUp
     /// <summary>
     /// Main quest 2: the river (child, step "River").
     /// The path ends at the river with no way across. A little to the RIGHT along the bank a row of
-    /// stepping stones crosses it; the child jumps stone to stone (A/X). Touching the water as the
+    /// stepping stones crosses it; the child jumps stone to stone (A button). Touching the water as the
     /// child = splash + respawn on the near bank next to the stones. Reaching the far bank completes
-    /// the step. The adult is not affected by the water (it's a shallow brook to them).
+    /// the step. The adult never falls in: on the way back the river has risen and they build a log bridge (RiverBridge).
     /// </summary>
     public class RiverCrossing : MonoBehaviour, IStoryStation
     {

@@ -4,16 +4,18 @@ GROWING UP - AUDIO SLOTS
 Put your real audio files in this folder (Assets/_Project/Audio/), then drag each clip onto the
 "AudioClip" field of the AudioSource named below (Hierarchy path in the Forest scene).
 
-Every slot except the mother's voice currently has a synthesised placeholder (ProceduralAudio
+Every other slot currently has a synthesised placeholder (ProceduralAudio
 component, "Keep Existing Clip" = on). As soon as you assign a real clip, the placeholder is skipped.
 
-MISSING - needs a real recording
-  World/House/VO_Mother_HaveFun             "Go have fun, don't be late!"
-                                            (until then the line is only shown as a subtitle;
-                                             the same clip is reused, with echo, in the transformation)
+REAL RECORDINGS (in this folder)
+  World/House/VO_Mother_HaveFun             VO_Mother_HaveFun.mp3  "Go have fun, don't be late!"
+                                            (subtitle shown centred while she speaks; the same clip is
+                                             reused, with echo, in the transformation)
+  World/House/DoorHinge/SFX_DoorClose       SFX_DoorSlam.mp3  front door slamming behind the child (intro).
+                                            HouseDoor "Close Sound Impact" = 0.45 s = where the bang is in
+                                            the clip, so it lands when the door hits the frame.
 
 PLACEHOLDERS - replace when you have better sounds
-  World/House/DoorHinge/SFX_DoorClose                          front door shutting behind the child (intro)
   World/House/DoorHinge/DoorHandle/SFX_DoorLocked              adult tries the stuck/locked door
   World/Forest/Mushrooms (touch me)/SFX_MushroomBling          a touched mushroom lights up
   World/Interactions/FairyRingBerries/FairyRing (mushrooms)/SFX_MushroomBling

@@ -44,6 +44,8 @@ namespace GrowingUp
         [Header("Camera")]
         [Tooltip("Eye camera near clip plane at adult size (m); scaled by the rig scale (child 0.333 -> 0.017 m).")]
         public float adultNearClip = 0.05f;
+        [Tooltip("How far crouching (right thumbstick click) lowers the view at adult size (m, negative); scaled by the rig scale.")]
+        public float adultCrouchOffset = -0.5f;
 
         [Header("Debug")]
         public bool debugToggleEnabled = true;
@@ -252,6 +254,9 @@ namespace GrowingUp
             {
                 locomotor.AutoUpdateHeight = false;
                 locomotor.DefaultHeight = eyeHeight / 0.93f;
+                // Crouch (right thumbstick click) lowers the view by a fixed 0.5 m in Meta's locomotor: almost
+                // the whole 60 cm child. Scale it with the body (child ~0.17 m, adult 0.5 m).
+                locomotor.CrouchHeightOffset = adultCrouchOffset * scale;
             }
             if (character != null)
             {
@@ -268,7 +273,8 @@ namespace GrowingUp
                 float k = locomotor.GroundDamping / Mathf.Max(0.0001f, locomotor.Acceleration);
                 locomotor.SpeedFactor = walk * k;
                 locomotor.RunningSpeedFactor = walk * runMul * k;
-                // Jump (A/X button in the Meta locomotion block) adds an upward velocity: v = sqrt(2 g h)
+                locomotor.CrouchSpeedFactor = walk * 0.5f * k;
+                // Jump (A button on the right controller, Meta locomotion block) adds an upward velocity: v = sqrt(2 g h)
                 float g = Mathf.Abs(Physics.gravity.y) * Mathf.Max(0.01f, locomotor.GravityFactor);
                 locomotor.JumpForce = jumpHeight > 0.001f ? Mathf.Sqrt(2f * g * jumpHeight) : 0f;
             }

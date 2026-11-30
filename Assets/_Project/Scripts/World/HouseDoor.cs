@@ -24,6 +24,9 @@ namespace GrowingUp
         [Header("Sounds (placeholders: drop real clips on these AudioSources)")]
         [Tooltip("SFX_DoorClose - played when the door shuts behind the child.")]
         public AudioSource closeSound;
+        [Tooltip("Seconds into the close sound's clip where the bang is. The clip starts that much before the door " +
+                 "hits the frame, so the bang matches the slam (0 = play when the door is shut).")]
+        public float closeSoundImpact = 0f;
         [Tooltip("SFX_DoorLocked - the adult tries the stuck door.")]
         public ProceduralAudio lockedSound;
 
@@ -64,15 +67,26 @@ namespace GrowingUp
 
         IEnumerator CloseRoutine()
         {
-            float from = _baseAngle;
-            for (float t = 0f; t < 1f; t += Time.deltaTime / Mathf.Max(0.01f, closeTime))
+            float from = _baseAngle, dur = Mathf.Max(0.01f, closeTime);
+            // start the slam sound early so the bang in the recording lands when the door hits the frame
+            float startAt = dur - Mathf.Max(0f, closeSoundImpact);
+            bool played = false;
+            if (closeSound != null && closeSound.clip != null && startAt < 0f)
             {
+                closeSound.time = Mathf.Min(-startAt, closeSound.clip.length - 0.01f);
+                closeSound.Play();
+                played = true;
+            }
+            for (float e = 0f; e < dur; e += Time.deltaTime)
+            {
+                if (!played && closeSound != null && e >= startAt) { closeSound.Play(); played = true; }
+                float t = e / dur;
                 SetAngle(Mathf.Lerp(from, closedAngle, t * t)); // accelerating swing, like a slam
                 yield return null;
             }
             SetAngle(closedAngle);
             IsClosed = true;
-            if (closeSound != null) closeSound.Play();
+            if (!played && closeSound != null) closeSound.Play();
         }
 
         void SetAngle(float a)

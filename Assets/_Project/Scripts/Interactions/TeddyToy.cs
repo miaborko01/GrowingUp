@@ -3,8 +3,8 @@ using UnityEngine;
 namespace GrowingUp
 {
     /// <summary>
-    /// The teddy bear by the front door. As the CHILD: pick it up (Meta Grab Interaction) or shake / hug it
-    /// and you hear a child laughing. At the END, in the adult's grey world, the teddy is the one thing that
+    /// The teddy bear by the front door. As the CHILD: pick it up (Meta Grab Interaction), shake it, or hug it
+    /// (bring it close to your face) and you hear a child laughing. At the END, in the adult's grey world, the teddy is the one thing that
     /// still glows softly (warm, slow pulse) - the last bit of childhood magic, wherever the child left it.
     /// </summary>
     [RequireComponent(typeof(GrabbableItem))]
@@ -15,6 +15,22 @@ namespace GrowingUp
         public float laughCooldown = 2.5f;
         [Tooltip("Shaking the teddy this fast (m/s) also makes the child laugh.")]
         public float shakeSpeed = 1.2f;
+        [Tooltip("Teddy within this distance (m, world) of the mouth zone while held counts as a hug.")]
+        public float hugRadius = 0.12f;
+
+        /// The child has hugged the teddy (brought it to the face) at least once.
+        public bool Hugged { get; private set; }
+        /// Middle of the teddy's mesh (the transform's pivot is at its feet).
+        public Vector3 Centre
+        {
+            get
+            {
+                if (_rends == null || _rends.Length == 0) return transform.position;
+                var b = _rends[0].bounds;
+                for (int i = 1; i < _rends.Length; i++) if (_rends[i] != null) b.Encapsulate(_rends[i].bounds);
+                return b.center;
+            }
+        }
 
         [Header("Glow at the end (adult)")]
         public Color glowColor = new Color(1f, 0.72f, 0.4f);
@@ -24,7 +40,7 @@ namespace GrowingUp
         GrabbableItem _item;
         Renderer[] _rends;
         MaterialPropertyBlock _mpb;
-        bool _wasHeld;
+        bool _wasHeld, _wasHug;
         float _nextLaugh;
         Vector3 _lastPos;
         float _glow;
@@ -42,11 +58,15 @@ namespace GrowingUp
             var age = AgeController.Instance;
             bool child = age == null || (age.CurrentAge == Age.Child && !age.IsTransitioning);
 
-            // laughter: on picking it up, and when shaking it while holding
+            // laughter: on picking it up, when shaking it while holding, and when hugging it
             bool held = _item.IsHeld;
             float v = (transform.position - _lastPos).magnitude / Mathf.Max(Time.deltaTime, 1e-4f);
             _lastPos = transform.position;
-            if (child && Time.time >= _nextLaugh && ((held && !_wasHeld) || (held && v > shakeSpeed)))
+            bool hug = child && held && MouthZone.IsAtMouth(Centre, hugRadius);
+            bool hugStart = hug && !_wasHug;
+            _wasHug = hug;
+            if (hugStart) { Hugged = true; _nextLaugh = 0f; } // a hug always gets a laugh
+            if (child && Time.time >= _nextLaugh && ((held && !_wasHeld) || (held && v > shakeSpeed) || hugStart))
             {
                 _nextLaugh = Time.time + laughCooldown;
                 if (laughter != null && laughter.clip != null)

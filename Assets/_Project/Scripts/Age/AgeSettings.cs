@@ -29,7 +29,7 @@ namespace GrowingUp
         public float runMultiplier = 1.5f;
         [Tooltip("Highest step walked up without jumping (m).")]
         public float maxStep = 0.3f;
-        [Tooltip("Jump height in metres (A/X button, Meta locomotion block). 0 = jump off.")]
+        [Tooltip("Jump height in metres (A button on the right controller, Meta locomotion block). 0 = jump off.")]
         public float jumpHeight = 0f;
 
         [Header("Body (the dark figure you see when looking down)")]

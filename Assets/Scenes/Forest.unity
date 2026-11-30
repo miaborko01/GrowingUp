@@ -6417,7 +6417,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 0
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &27155998
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -24326,7 +24325,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &130139883
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -28914,7 +28912,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: 1412e0e7ba1024411b1b2b07ed8fb303, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
@@ -29318,7 +29316,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 0
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &171880789
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -45255,7 +45252,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &218013121
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -51362,7 +51358,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &259849889
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -51813,7 +51808,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 0
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &267099584
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -52143,7 +52137,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &267634584
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -86666,7 +86659,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &457852904
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -93351,7 +93343,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &507139276
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -98507,7 +98498,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &547091408
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -101959,7 +101949,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &559317729
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -110721,7 +110710,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &604505351
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -112699,6 +112687,7 @@ MonoBehaviour:
   adultMusic: {fileID: 2044369030}
   listenerLowPass: {fileID: 931335157}
   adultNearClip: 0.05
+  adultCrouchOffset: -0.5
   debugToggleEnabled: 1
 --- !u!114 &626594166
 MonoBehaviour:
@@ -113510,7 +113499,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 0
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &639392591
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -123542,7 +123530,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &677798529
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -138519,7 +138506,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 0
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &785401171
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -144076,7 +144062,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &801088075
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -150265,7 +150250,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &840006479
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -174571,7 +174555,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &968325782
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -177508,7 +177491,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &973725118
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -187468,7 +187450,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 0
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &1005767559
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -227871,7 +227852,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: 654c9454e54da4464a5641ff02ffec2a, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
@@ -257494,7 +257475,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &1333412102
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -258230,7 +258210,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &1341026918
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -259378,7 +259357,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &1358302530
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -270237,7 +270215,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &1408470766
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -293602,7 +293579,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 0
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &1527565477
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -326635,7 +326611,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &1666853319
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -329926,6 +329901,7 @@ MonoBehaviour:
   closeTime: 0.45
   handle: {fileID: 298296966}
   closeSound: {fileID: 167319590}
+  closeSoundImpact: 0.45
   lockedSound: {fileID: 758423791}
   handReach: 0.22
   bodyReach: 0.55
@@ -357011,7 +356987,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &1892355930
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -368107,7 +368082,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &1940709257
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -395078,6 +395052,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2084724970}
   - component: {fileID: 2084724969}
+  - component: {fileID: 2084724971}
   m_Layer: 0
   m_Name: Story
   m_TagString: Untagged
@@ -395118,6 +395093,72 @@ Transform:
   - {fileID: 1402531918}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2084724971
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2084724968}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f4a81680403f4f0490d3c72ea5e761c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.TutorialHints
+  hints:
+  - moment: 0
+    text: Push the left thumbstick forward to walk.
+    zoneRadius: 1.5
+    mainQuest: 1
+    enabled: 1
+  - moment: 1
+    text: Hold Grip to grab the teddy bear, and bring it close to your face.
+    zoneRadius: 1
+    mainQuest: 0
+    enabled: 1
+  - moment: 2
+    text: Reach out with your hand to touch the glowing mushrooms.
+    zoneRadius: 0.8
+    mainQuest: 0
+    enabled: 1
+  - moment: 3
+    text: Hold Grip to grab the flower, and bring it close to your face to blow it.
+    zoneRadius: 1
+    mainQuest: 0
+    enabled: 1
+  - moment: 4
+    text: Hold Grip on a stone and drag it next to the log. Then press A to jump onto it and over.
+    zoneRadius: 1.5
+    mainQuest: 1
+    enabled: 1
+  - moment: 5
+    text: Press A while moving to jump across the stones.
+    zoneRadius: 1.5
+    mainQuest: 1
+    enabled: 1
+  - moment: 6
+    text: Walk into the low tunnel to crawl through the bush.
+    zoneRadius: 1.5
+    mainQuest: 1
+    enabled: 1
+  - moment: 7
+    text: Hold Grip to grab a berry, and bring it close to your face to eat it.
+    zoneRadius: 1.6
+    mainQuest: 1
+    enabled: 1
+  stillSeconds: 3
+  stillDistance: 0.05
+  exitMargin: 0.15
+  walkDoneDistance: 1
+  title: HINT
+  cornerPosition: {x: 0.62, y: 0.33, z: 0.9}
+  cardPivot: {x: 1, y: 1}
+  cardWidth: 0.42
+  frameColour: {r: 1, g: 0.82, b: 0.45, a: 0.95}
+  backgroundColour: {r: 0.09, g: 0.08, b: 0.07, a: 1}
+  titleColour: {r: 1, g: 0.82, b: 0.45, a: 1}
+  textColour: {r: 1, g: 1, b: 1, a: 1}
+  fadeInSeconds: 0.35
 --- !u!1 &2085044415
 GameObject:
   m_ObjectHideFlags: 0
@@ -405112,7 +405153,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &2114718400
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -412287,7 +412327,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 0
   killY: -2
-  ghostWhileHeld: 1
 --- !u!135 &2145335785
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -414435,6 +414474,7 @@ MonoBehaviour:
   laughter: {fileID: 2085660815}
   laughCooldown: 2.5
   shakeSpeed: 1.2
+  hugRadius: 0.12
   glowColor: {r: 1, g: 0.72, b: 0.4, a: 1}
   glowIntensity: 1.6
   sparkles: {fileID: 515267444}
@@ -414452,7 +414492,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.GrabbableItem
   planted: 1
   killY: -2
-  ghostWhileHeld: 0
 --- !u!135 &4111211255536300507
 SphereCollider:
   m_ObjectHideFlags: 0
