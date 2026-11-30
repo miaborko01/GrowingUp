@@ -74,7 +74,7 @@ namespace GrowingUp
             new Hint { moment = Moment.Walk, mainQuest = true, zoneRadius = 1.5f,
                 text = "Push the left thumbstick forward to walk." },
             new Hint { moment = Moment.Teddy, zoneRadius = 1.0f,
-                text = "Hold Grip to grab the teddy bear, and bring it close to your face." },
+                text = "Hold Grip to grab the teddy bear." },
             new Hint { moment = Moment.Mushrooms, zoneRadius = 0.8f,
                 text = "Reach out with your hand to touch the glowing mushrooms." },
             new Hint { moment = Moment.Dandelion, zoneRadius = 1.0f,
@@ -355,7 +355,7 @@ namespace GrowingUp
                 case Moment.Walk:
                     if (story != null && story.Reached(StoryStep.River)) return true;
                     return _introStation != null && Flat(feet, _introStation.position) > walkDoneDistance;
-                case Moment.Teddy: return _teddy == null || _teddy.Hugged;
+                case Moment.Teddy: return _teddy == null || _teddy.Played;
                 case Moment.Mushrooms:
                     if (_glow == null) return true;
                     foreach (var g in _glow) if (g != null && g.Touches > 0) return true;

@@ -269065,14 +269065,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.EndingSequence
   door: {fileID: 1705576012}
-  choiceDistance: 2.2
-  choiceDelay: 1
-  choiceTitle: CHOICE
-  choiceText: 'Reach for the handle to open the door.
+  teddy: {fileID: 4111211255536300505}
+  growingUp: {fileID: 754926325}
+  hintDistance: 4
+  hintText: Pick up the glowing teddy bear.
+  question: '<i>"You can enter the house, but no one is there anymore.
 
-    Press B to walk away.'
-  lookInsideSeconds: 3
-  walkAwaySeconds: 1.2
+    Would you like to return to your childhood?"</i>'
+  choiceTitle: CHOICE
+  choiceText: 'A   Yes, return to my childhood
+
+    B   No, stay'
+  returnSeconds: 6
+  walkInSeconds: 4
+  stayPause: 1.5
   fadeSeconds: 3.5
   endText: 'The forest didn''t change.
 
@@ -329022,7 +329028,6 @@ MonoBehaviour:
   openTime: 2.6
   endingOpenAngle: 75
   handle: {fileID: 298296966}
-  handReach: 0.22
   closeSound: {fileID: 167319590}
   closeSoundImpact: 0.45
   openSound: {fileID: 758423792}
@@ -393959,7 +393964,7 @@ MonoBehaviour:
     mainQuest: 1
     enabled: 1
   - moment: 1
-    text: Hold Grip to grab the teddy bear, and bring it close to your face.
+    text: Hold Grip to grab the teddy bear.
     zoneRadius: 1
     mainQuest: 0
     enabled: 1
@@ -413322,8 +413327,9 @@ MonoBehaviour:
   laughter: {fileID: 2085660815}
   laughVolume: 1
   laughFadeOut: 0.8
+  shakeAngle: 9
+  shakeHop: 0.02
   shakeSpeed: 1.2
-  hugRadius: 0.12
   glowColor: {r: 1, g: 0.72, b: 0.4, a: 1}
   glowIntensity: 1.6
   sparkles: {fileID: 515267444}

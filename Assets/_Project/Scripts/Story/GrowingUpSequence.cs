@@ -89,7 +89,7 @@ namespace GrowingUp
             _started = true;
             var age = AgeController.Instance;
             if (age != null) age.GrowUp(growDuration);
-            StartCoroutine(Effects());
+            StartCoroutine(Effects(growDuration, false));
             StartCoroutine(Sunset());
             yield return Voices();
 
@@ -130,7 +130,7 @@ namespace GrowingUp
         {
             if (shimmer != null) shimmer.Play();
             yield return new WaitForSeconds(0.6f);
-            if (laughter != null) { laughter.volume = 0f; laughter.Play(); StartCoroutine(FadeLaughter()); }
+            if (laughter != null) { laughter.volume = 0f; laughter.Play(); StartCoroutine(FadeLaughter(growDuration + 1f)); }
             yield return new WaitForSeconds(0.8f);
             PlayEcho();
             yield return new WaitForSeconds(3.2f);
@@ -145,9 +145,8 @@ namespace GrowingUp
         }
 
         /// The giggling swells in, stays under the mother's echo, then fades away as the light darkens.
-        IEnumerator FadeLaughter()
+        IEnumerator FadeLaughter(float d)
         {
-            float d = growDuration + 1f;
             for (float t = 0f; t < d; t += Time.deltaTime)
             {
                 if (laughter == null) yield break;
@@ -158,7 +157,8 @@ namespace GrowingUp
             if (laughter != null) laughter.Stop();
         }
 
-        IEnumerator Effects()
+        /// reverse = the way back to childhood: the light goes from dark to bright, no darkening veil.
+        IEnumerator Effects(float growDuration, bool reverse)
         {
             var overlay = ScreenOverlay.Instance;
             var age = AgeController.Instance;
@@ -168,7 +168,7 @@ namespace GrowingUp
             for (float t = 0f; t < d + 1.2f; t += Time.deltaTime)
             {
                 float k = Mathf.Clamp01(t / d);
-                Color c = fxColour != null ? fxColour.Evaluate(k) : Color.Lerp(new Color(1f, 0.95f, 0.8f), new Color(0.1f, 0.1f, 0.2f), k);
+                Color c = fxColour != null ? fxColour.Evaluate(reverse ? 1f - k : k) : Color.Lerp(new Color(1f, 0.95f, 0.8f), new Color(0.1f, 0.1f, 0.2f), k);
 
                 // flashes: short peaks, brightest at the start, darker veils at the end
                 float flash = 0f;
@@ -177,8 +177,8 @@ namespace GrowingUp
                     float u = (k - ft) * d; // seconds from the peak
                     if (u > -0.08f && u < 0.5f) flash = Mathf.Max(flash, u < 0f ? 1f + u / 0.08f : Mathf.Exp(-u * 7f));
                 }
-                float veil = Mathf.SmoothStep(0f, 0.35f, (k - 0.55f) / 0.45f) * Mathf.Clamp01((d + 1.2f - t) / 1.2f);
-                float a = Mathf.Max(flash * Mathf.Lerp(0.75f, 0.35f, k), veil);
+                float veil = reverse ? 0f : Mathf.SmoothStep(0f, 0.35f, (k - 0.55f) / 0.45f) * Mathf.Clamp01((d + 1.2f - t) / 1.2f);
+                float a = Mathf.Max(flash * (reverse ? Mathf.Lerp(0.35f, 0.75f, k) : Mathf.Lerp(0.75f, 0.35f, k)), veil);
                 if (overlay != null) overlay.Set(new Color(c.r, c.g, c.b, a));
 
                 // follow the player's feet (the FX live under the rig, but are simulated in world space)
@@ -197,7 +197,7 @@ namespace GrowingUp
                 if (sparkles != null)
                 {
                     var main = sparkles.main; main.startColor = new Color(c.r, c.g, c.b, 1f);
-                    var em = sparkles.emission; em.rateOverTimeMultiplier = Mathf.Lerp(90f, 0f, k);
+                    var em = sparkles.emission; em.rateOverTimeMultiplier = reverse ? Mathf.Lerp(20f, 90f, k) : Mathf.Lerp(90f, 0f, k);
                 }
                 yield return null;
             }
@@ -213,6 +213,30 @@ namespace GrowingUp
                 yield return null;
             }
             ApplySun(1f);
+        }
+
+        /// Ending, "Yes": the transformation played backwards. The adult shrinks back into the child, the
+        /// evening turns back into the bright afternoon of the intro, the light goes from dark to bright, and
+        /// the shimmer and the children's giggling come back.
+        public void ReturnToChildhood(float seconds)
+        {
+            StopAllCoroutines();
+            var age = AgeController.Instance;
+            if (age != null) age.BecomeChildAgain(seconds);
+            StartCoroutine(Effects(seconds, true));
+            StartCoroutine(Daylight(seconds));
+            if (shimmer != null) shimmer.Play();
+            if (laughter != null) { laughter.volume = 0f; laughter.Play(); StartCoroutine(FadeLaughter(seconds + 1f)); }
+        }
+
+        IEnumerator Daylight(float seconds)
+        {
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                ApplySun(1f - Mathf.SmoothStep(0f, 1f, t / seconds));
+                yield return null;
+            }
+            ApplySun(0f);
         }
 
         float _lastGi = -1f;

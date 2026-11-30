@@ -134,11 +134,12 @@ namespace GrowingUp
             StartBlend(1f, Age.Adult, duration);
         }
 
-        /// Debug only: animate back to the child.
-        public void BecomeChildAgain()
+        /// Animate back to the child (the ending's "return to childhood", and the debug toggle).
+        /// duration <= 0 = use AgeSettings.transitionDuration.
+        public void BecomeChildAgain(float duration = -1f)
         {
             if (CurrentAge == Age.Child || IsTransitioning) return;
-            StartBlend(0f, Age.Child);
+            StartBlend(0f, Age.Child, duration);
         }
 
         public void SetAgeImmediate(Age age)

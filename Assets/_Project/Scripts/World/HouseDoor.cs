@@ -6,8 +6,9 @@ namespace GrowingUp
     /// <summary>
     /// The front door of the house (on World/House/DoorHinge). Part of the world; it never changes per age.
     ///  - Intro: it stands open, then CloseBehindChild() slams it shut (SFX_DoorClose) after the mother's line.
-    ///  - Afterwards it stays shut until the ending: if the ADULT chooses to open it (EndingSequence),
-    ///    OpenSlowly() swings it open with the creak (SFX_DoorOpen).
+    ///  - Afterwards it stays shut until the ending: if the adult chooses to return to childhood
+    ///    (EndingSequence, via the teddy), OpenSlowly() swings it open with the creak (SFX_DoorOpen) and the
+    ///    child walks in.
     /// </summary>
     public class HouseDoor : MonoBehaviour
     {
@@ -23,8 +24,6 @@ namespace GrowingUp
         [Tooltip("How far it opens at the ending (degrees): old and stiff, not all the way.")]
         public float endingOpenAngle = 75f;
         public Transform handle;
-        [Tooltip("A hand this close to the handle (m, world) counts as reaching for it.")]
-        public float handReach = 0.22f;
 
         [Header("Sounds")]
         [Tooltip("SFX_DoorClose - Audio/SFX_DoorSlam_Loud.wav, the slam behind the child.")]
@@ -38,7 +37,6 @@ namespace GrowingUp
         public bool IsClosed { get; private set; }
         public bool IsOpening { get; private set; }
 
-        OVRCameraRig _rig;
         float _baseAngle;
 
         void Awake()
@@ -46,8 +44,6 @@ namespace GrowingUp
             SetAngle(startOpen ? openAngle : closedAngle);
             IsClosed = !startOpen;
         }
-
-        void Start() => _rig = FindAnyObjectByType<OVRCameraRig>();
 
         /// Intro: slam the door shut behind the child.
         public void CloseBehindChild()
@@ -106,15 +102,6 @@ namespace GrowingUp
             IsClosed = false;
             IsOpening = false;
         }
-
-        /// True while one of the player's hands is at the door handle.
-        public bool HandAtHandle()
-        {
-            if (_rig == null || handle == null) return false;
-            return Near(_rig.leftHandAnchor, handle.position, handReach) || Near(_rig.rightHandAnchor, handle.position, handReach);
-        }
-
-        static bool Near(Transform t, Vector3 p, float r) => t != null && t.gameObject.activeInHierarchy && (t.position - p).sqrMagnitude < r * r;
 
         void SetAngle(float a)
         {
