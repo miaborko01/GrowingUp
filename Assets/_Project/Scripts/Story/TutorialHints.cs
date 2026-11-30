@@ -311,7 +311,7 @@ namespace GrowingUp
             float y = cy + halfH * (2f * screenCorner.y - 1f);
             Vector3 local = new Vector3(x, y, 1f) * cardDistance; // eye-anchor space (scaled with the body)
             _card.localPosition = local;
-            _card.localRotation = Quaternion.LookRotation(local.normalized, Vector3.up); // faces the eye
+            _card.localRotation = Quaternion.identity; // flat to the screen, like a HUD: never tilts or swims
         }
 
         void SetActiveHint(Hint h)
