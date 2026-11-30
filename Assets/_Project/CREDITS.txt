@@ -33,3 +33,5 @@ Source and license: TODO - add where each was downloaded from and its license.
   AMB_MourningDove.mp3         ("dragon-studio-the-mourning-dove-335483.mp3", by Dragon Studio)
   SFX_ChildrenGiggling.mp3     ("virtual_vibes-children-giggling-kids-laughing-hd-378111.mp3", by Virtual Vibes)
   SFX_TeddyBoyGiggle.mp3       ("virtualzero-boy-giggling-playful-laugh-hd-379353.mp3", by VirtualZero)
+  SFX_HintPopUp.mp3            ("pop up sound.mp3")
+  SFX_LevelComplete.mp3        ("level complete.mp3")

@@ -26,6 +26,9 @@ original mp3s next to them; the 3D ones are mono.
   [BuildingBlock] Camera Rig/.../TransformFX/SFX_ChildrenLaughter   SFX_ChildrenGiggling_Loud.wav  children
                                             giggling during the transformation, overlapping the mother's echo
                                             and the shimmer
+  Story/TutorialHints (SFX_HintPopUp, created at runtime)   SFX_HintPopUp.mp3  every time a hint card appears
+  Story/TutorialHints (SFX_LevelComplete, created at runtime) SFX_LevelComplete.mp3  once when the CHILD finishes a
+                                            mandatory task (log, river, bush); never for the adult
   While the mother speaks and the door slams, the intro dips the music to 20% and nature sounds to 60%
   (IntroSequence -> Ducking).
 

@@ -83,7 +83,7 @@ namespace GrowingUp
                 // the hint to pick up the teddy, once, near the house (a few seconds, then it goes)
                 if (_hinted || teddy == null || card == null) return;
                 Vector3 d = AgeController.Instance.Head.position - teddy.Centre; d.y = 0f;
-                if (d.magnitude < hintDistance) { card.ShowMessage("HINT", hintText, hintSeconds); _hinted = true; }
+                if (d.magnitude < hintDistance) { card.ShowMessage("HINT", hintText, hintSeconds, card.MandatoryColour, true); _hinted = true; }
                 return;
             }
 

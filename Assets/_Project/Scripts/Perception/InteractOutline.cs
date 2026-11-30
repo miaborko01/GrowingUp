@@ -5,8 +5,10 @@ namespace GrowingUp
 {
     /// <summary>
     /// Slowly pulsing border (1 s) around something the player can use right now, so it is clear what to
-    /// interact with: WHITE for the main quests (rocks, stepping stones, berries, branches, bridge logs),
-    /// LIGHT PINK for the side interactions (some mushrooms, some dandelions, the teddy). Built at runtime as an inverted-hull copy of the object's biggest meshes
+    /// interact with: YELLOW for mandatory tasks (the rock at the log, stepping stones, berries, the adult's
+    /// branches and bridge logs), PURPLE for optional, playful things (some mushrooms, one dandelion, the teddy).
+    /// "Wait for reveal": stays dark until the task's hint has appeared (TutorialHints calls Reveal()).
+    /// One-time: once the object has been used (grabbed, touched, stepped on) it never glows again. Built at runtime as an inverted-hull copy of the object's biggest meshes
     /// (child objects named "Outline"), no colliders, no shadows. Shown only for the right age, during
     /// its story step, while the thing is still usable, and when the player is near.
     /// </summary>
@@ -14,12 +16,20 @@ namespace GrowingUp
     {
         public enum Who { Child, Adult, Any }
 
-        public static readonly Color MainWhite = Color.white;
-        public static readonly Color SidePink = new Color(1f, 0.7f, 0.86f, 1f);
+        public static readonly Color MandatoryYellow = new Color(1f, 0.84f, 0.25f, 1f);
+        public static readonly Color OptionalPurple = new Color(0.74f, 0.5f, 1f, 1f);
 
         public Material outlineMaterial;
-        [Tooltip("White = main quest, light pink = side interaction.")]
-        public Color colour = Color.white;
+        [Tooltip("Yellow = mandatory task, purple = optional / playful.")]
+        public Color colour = new Color(1f, 0.84f, 0.25f, 1f);
+        [Tooltip("Stay dark until Reveal() (the task's hint has appeared).")]
+        public bool waitForReveal;
+        [Tooltip("Never glow again once the object has been grabbed (or MarkUsed() was called).")]
+        public bool oneTime = true;
+        public bool Used { get; private set; }
+        bool _revealed;
+        public void Reveal() => _revealed = true;
+        public void MarkUsed() { Used = true; }
         public Who forAge = Who.Any;
         [Tooltip("Only show while the story is at this step.")]
         public bool onlyDuringStep;
@@ -42,6 +52,7 @@ namespace GrowingUp
 
         void Start()
         {
+            if (item == null) item = GetComponentInParent<GrabbableItem>();
             if (outlineMaterial == null) { enabled = false; return; }
             var list = new List<Renderer>();
             if (targets != null) foreach (var r in targets) if (r != null) list.Add(r);
@@ -112,6 +123,8 @@ namespace GrowingUp
             }
             if (on && item != null && (item.Locked || !item.gameObject.activeInHierarchy)) on = false;
             if (on && dandelion != null && dandelion.Blown) on = false;
+            if (oneTime && item != null && item.WasEverGrabbed) Used = true;
+            if (Used || (waitForReveal && !_revealed)) on = false;
             if (on != _on) Apply(on);
         }
 

@@ -28,6 +28,8 @@ namespace GrowingUp
         public float respawnDelay = 0.7f;
 
         public bool Crossed { get; private set; }
+        /// The child fell into the river (the guidance shows a warning).
+        public event System.Action Fell;
         bool _respawning;
 
         void Update()
@@ -53,6 +55,7 @@ namespace GrowingUp
         IEnumerator FallIn(Vector3 where)
         {
             _respawning = true;
+            Fell?.Invoke();
             if (splashParticles != null) { splashParticles.transform.position = where + Vector3.up * 0.04f; splashParticles.Play(); }
             if (splashSound != null) { splashSound.transform.position = where; splashSound.Play(); }
             yield return new WaitForSeconds(respawnDelay);

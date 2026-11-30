@@ -6,8 +6,10 @@ namespace GrowingUp
     /// <summary>
     /// SIDE QUEST: glowing mushrooms along the path. Touching a mushroom as the CHILD (with a hand, or by
     /// bumping into it) makes it light up for a few seconds with a little "bling" and a puff of sparkles.
-    /// If "interactive" lists some mushrooms, only THOSE glow, react to touch and get the light pink side
-    /// interaction outline; the others are ordinary mushrooms. Empty = every mushroom (the fairy ring).
+    /// If "interactive" lists some mushrooms, only THOSE glow (purple, the optional / playful colour), react
+    /// to touch and get the purple outline; the others are ordinary mushrooms. After the first touch a
+    /// mushroom's glow and outline are gone for good (it still lights up briefly when touched).
+    /// Empty = every mushroom glows and reacts (the fairy ring).
     /// One manager for all mushrooms under this object (cheap: one Update, distance checks only).
     /// The mushrooms' material must have _EMISSION enabled (the builder sets this up).
     /// </summary>
@@ -35,7 +37,7 @@ namespace GrowingUp
         [Tooltip("Each mushroom gets one of these tints (fairy colours).")]
         public Color[] idleTints = { new Color(0.45f, 1f, 0.8f), new Color(0.75f, 0.55f, 1f), new Color(1f, 0.55f, 0.85f), new Color(0.55f, 0.8f, 1f) };
 
-        class Shroom { public bool on = true; public Renderer[] rends; public Bounds bounds; public float until; public float lit; public float phase; public Color tint; }
+        class Shroom { public bool on = true, used; public InteractOutline outline; public Renderer[] rends; public Bounds bounds; public float until; public float lit; public float phase; public Color tint; }
         readonly List<Shroom> _list = new List<Shroom>();
         MaterialPropertyBlock _mpb;
         OVRCameraRig _rig;
@@ -61,7 +63,9 @@ namespace GrowingUp
                 if (interactive != null && interactive.Length > 0 && outlineMaterial != null && t.GetComponent<InteractOutline>() == null)
                 {
                     var o = t.gameObject.AddComponent<InteractOutline>();
-                    o.outlineMaterial = outlineMaterial; o.colour = InteractOutline.SidePink;
+                    o.outlineMaterial = outlineMaterial; o.colour = InteractOutline.OptionalPurple;
+                    s.outline = o;
+                    s.tint = InteractOutline.OptionalPurple; // the playful mushrooms glow purple
                     o.forAge = InteractOutline.Who.Child; o.maxAuto = 2;
                 }
             }
@@ -113,7 +117,7 @@ namespace GrowingUp
                 float k = Mathf.MoveTowards(s.lit, target, Time.deltaTime / (target > s.lit ? 0.12f : 0.8f));
                 s.lit = k;
                 float pulse = 1f + 0.15f * Mathf.Sin(now * 9f);
-                float idle = idleIntensity * magic * (0.8f + 0.2f * Mathf.Sin(now * w + s.phase)); // steady, natural glow with a slow, small breath
+                float idle = s.used ? 0f : idleIntensity * magic * (0.8f + 0.2f * Mathf.Sin(now * w + s.phase)); // steady, natural glow with a slow, small breath
                 Color col = s.tint * idle;
                 if (k > 0f) col = Color.Lerp(col, glowColor * (intensity * pulse), k);
                 if (magic <= 0f && k <= 0f && s.lit <= 0f && s.until < now - 2f) { if (s.phase >= 0f) { s.phase = -1f; Apply(s, Color.black); } continue; }
@@ -138,6 +142,11 @@ namespace GrowingUp
             s.until = Time.time + glowSeconds;
             if (!wasDark) return;
             Touches++;
+            if (interactive != null && interactive.Length > 0)
+            {
+                s.used = true; // first touch: its guiding glow goes away for good
+                if (s.outline != null) s.outline.MarkUsed();
+            }
             Vector3 top = new Vector3(s.bounds.center.x, s.bounds.max.y, s.bounds.center.z);
             if (bling != null) { bling.transform.position = top; bling.pitch = Random.Range(0.92f, 1.12f); bling.Play(); }
             if (sparkle != null) { sparkle.transform.position = top; sparkle.Play(); }
