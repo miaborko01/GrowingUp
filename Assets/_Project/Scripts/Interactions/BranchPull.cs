@@ -3,8 +3,8 @@ using UnityEngine;
 namespace GrowingUp
 {
     /// <summary>
-    /// A branch at the bush tunnel the ADULT grabs (Meta Grab Interaction) and pulls sideways to bend
-    /// that half of the bush aside. The further it is pulled away from the path, the more the half
+    /// An invisible handle in the leaves of the bush tunnel the ADULT grabs (Meta Grab Interaction) and
+    /// pulls sideways to bend that half of the bush aside (the leaves around it glow yellow after the hint). The further it is pulled away from the path, the more the half
     /// opens (BushTunnel.SetOpen). When let go, the branch handle settles back onto the (now bent) bush.
     /// The child can't grab it (they simply crawl through).
     /// </summary>
@@ -40,7 +40,7 @@ namespace GrowingUp
             bool held = _item.IsHeld;
             if (held)
             {
-                if (!_wasHeld) _grabStart = attach != null ? attach.position : transform.position;
+                if (!_wasHeld) { _grabStart = attach != null ? attach.position : transform.position; if (tunnel != null) tunnel.Touched(); }
                 float sideways = (transform.position.x - _grabStart.x) * side;     // away from the path
                 float back = Mathf.Abs(transform.position.z - _grabStart.z) * 0.3f; // pulling back counts a little
                 float k = Mathf.Clamp01((sideways + back) / fullPull);

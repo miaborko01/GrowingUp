@@ -7,8 +7,9 @@ namespace GrowingUp
     /// The river on the ADULT's way back. By dusk the river runs faster and heavier: the water rises and
     /// covers the child's stepping stones (driven by the age blend, so the debug toggle shows it too).
     /// The adult can't wade through it (bank wall). Logs lie on the bank: grab one and drop it into the
-    /// river at the crossing -> it settles across the water as part of a bridge (guided: a faint outline
-    /// shows where the next log goes). After 3 logs the bridge is done and the adult can cross.
+    /// river at the crossing -> it settles across the water as part of a bridge. The logs stay on land
+    /// until they are placed (nothing lies in the river beforehand). After 3 logs the bridge is done and
+    /// the adult can cross.
     /// </summary>
     public class RiverBridge : MonoBehaviour
     {
@@ -27,8 +28,6 @@ namespace GrowingUp
         [Header("Bridge")]
         public GrabbableItem[] logs;
         public Transform[] slots;
-        [Tooltip("Faint outline at each slot (the next one is shown as a guide).")]
-        public GameObject[] guides;
         [Tooltip("Blocks the crossing until the bridge is complete (adult only).")]
         public Collider gapBlocker;
         [Tooltip("Bank walls left and right of the crossing (adult only, the river is too strong).")]
@@ -61,7 +60,6 @@ namespace GrowingUp
                 _soundBase = new float[riverSounds.Length];
                 for (int i = 0; i < riverSounds.Length; i++) if (riverSounds[i] != null) _soundBase[i] = riverSounds[i].baseVolume;
             }
-            UpdateGuides();
         }
 
         void Update()
@@ -78,13 +76,6 @@ namespace GrowingUp
                 _grabOn = adult;
                 foreach (var l in logs) if (l != null && !l.Locked) l.SetGrabEnabled(adult); // too heavy for the child
             }
-            // guided: only the outline of the NEXT log's place is shown
-            for (int i = 0; guides != null && i < guides.Length; i++)
-            {
-                bool show = adult && !Done && i == Placed;
-                if (guides[i] != null && guides[i].activeSelf != show) guides[i].SetActive(show);
-            }
-
             foreach (var l in logs)
                 if (l != null && !l.Locked && l.IsHeld != (l.gameObject.layer == CarriedLayer))
                     l.gameObject.layer = l.IsHeld ? CarriedLayer : 0; // the log's own collider lives on the root
@@ -107,14 +98,7 @@ namespace GrowingUp
             Placed++;
             if (splashFx != null) { splashFx.transform.position = slot.position + Vector3.up * 0.05f; splashFx.Play(); }
             if (splashSound != null) { splashSound.transform.position = slot.position; splashSound.Play(); }
-            UpdateGuides();
             if (Done) onBridgeComplete?.Invoke();
-        }
-
-        void UpdateGuides()
-        {
-            if (guides == null) return;
-            for (int i = 0; guides != null && i < guides.Length; i++) if (guides[i] != null) guides[i].SetActive(false);
         }
 
         void ApplyFlood(float b)

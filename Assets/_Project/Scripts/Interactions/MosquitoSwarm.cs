@@ -3,15 +3,16 @@ using UnityEngine;
 namespace GrowingUp
 {
     /// <summary>
-    /// ADULT, between the river and the log: instead of butterflies, a swarm of mosquitoes buzzes around
+    /// ADULT, before and after the river (never at the crossing itself): instead of butterflies, a swarm of mosquitoes buzzes around
     /// the head. Swing a hand quickly near the face to swat them away; they scatter and come back after
     /// a while (fewer each time) until you leave the area.
     /// </summary>
     public class MosquitoSwarm : MonoBehaviour
     {
-        [Header("Area (world z along the path)")]
-        public float zMin = 5f;
-        public float zMax = 11.9f;
+        [Header("Areas (world z along the path)")]
+        [Tooltip("Stretches of the path (world z from..to) with mosquitoes: between the log and the river, and " +
+                 "between the river and the bush. The river crossing stays free so they don't get in the way of the bridge.")]
+        public Vector2[] areas = { new Vector2(5f, 10.8f), new Vector2(16.2f, 18.3f) };
 
         [Header("Swarm")]
         public ParticleSystem swarm;
@@ -46,7 +47,7 @@ namespace GrowingUp
             if (_rig == null || age == null) return;
             Transform head = _rig.centerEyeAnchor;
             Vector3 h = head.position;
-            bool inArea = age.CurrentAge == Age.Adult && !age.IsTransitioning && h.z > zMin && h.z < zMax;
+            bool inArea = age.CurrentAge == Age.Adult && !age.IsTransitioning && InAnyArea(h.z);
 
             // swat detection
             Vector3 l = _rig.leftHandAnchor.position, r = _rig.rightHandAnchor.position;
@@ -103,5 +104,11 @@ namespace GrowingUp
         public void DebugSwat() { if (_rig != null) Swat(_rig.centerEyeAnchor.position); }
 
         public bool InArea => _active;
+
+        bool InAnyArea(float z)
+        {
+            if (areas != null) foreach (var a in areas) if (z > a.x && z < a.y) return true;
+            return false;
+        }
     }
 }

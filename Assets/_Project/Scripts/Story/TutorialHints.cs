@@ -12,9 +12,9 @@ namespace GrowingUp
     ///  - YELLOW = mandatory tasks (log, river, bush, berries; the adult's bush, river and log).
     /// A hint pops up (with the "Pop Up" sound) when the player comes close to its object or obstacle, only
     /// once, and stays ~6 s; it goes as soon as the task is done or the player walks away. A task's guiding
-    /// glow (the rock at the log, the stepping stones, the adult's branches and bridge logs) only lights up
+    /// glow (the rock at the log, the stepping stones, the leaves of the adult's bush, the adult's bridge logs) only lights up
     /// after its hint has appeared, and every glow goes out for good after the first interaction (grab,
-    /// touch, step on it). The "Level Complete" sound plays once when the CHILD finishes a mandatory task
+    /// touch, step on it). After the adult's bush hint the bush also bounces open and shut a little. The "Level Complete" sound plays once when the CHILD finishes a mandatory task
     /// (log, river, bush) - never for the adult. Falling into the river shows a warning.
     /// The child's words are playful and curious; the adult's are short and neutral.
     ///
@@ -276,7 +276,10 @@ namespace GrowingUp
                     if (_log != null && _log.rocks != null) foreach (var r in _log.rocks) if (r != null) RevealOn(r.gameObject);
                     break;
                 case Moment.River: foreach (var s in _stones) RevealOn(s.gameObject); break;
-                case Moment.AdultBush: foreach (var g in _adultBushGlow) RevealOn(g); break;
+                case Moment.AdultBush:
+                    foreach (var g in _adultBushGlow) RevealOn(g);
+                    if (_bush != null) _bush.Beckon();
+                    break;
                 case Moment.AdultRiver: foreach (var g in _adultLogGlow) RevealOn(g); break;
             }
         }
@@ -323,7 +326,7 @@ namespace GrowingUp
             switch (m)
             {
                 case Moment.Walk: return _introStation == null || Flat(feet, _introStation.position) > walkDoneDistance;
-                case Moment.Mushrooms: return _pathShrooms == null || _pathShrooms.Touches > 0;
+                case Moment.Mushrooms: return _pathShrooms == null || _pathShrooms.Highlighted == null || _pathShrooms.HighlightUsed;
                 case Moment.Dandelion:
                     if (_dandelions == null) return true;
                     foreach (var d in _dandelions) if (d != null && (d.Blown || (d.item != null && d.item.WasEverGrabbed))) return true;
@@ -353,12 +356,9 @@ namespace GrowingUp
                     d = Flat(feet, _introStation.position);
                     break;
                 case Moment.Mushrooms:
-                    if (_pathShrooms == null) break;
-                    foreach (var t in _pathShrooms.interactive)
-                    {
-                        var o = t != null ? t.GetComponent<InteractOutline>() : null;
-                        if (o != null && !o.Used) d = Mathf.Min(d, Flat(feet, t.position));
-                    }
+                    // only the one highlighted mushroom (until it is first touched)
+                    if (_pathShrooms == null || _pathShrooms.Highlighted == null || _pathShrooms.HighlightUsed) break;
+                    d = Flat(feet, _pathShrooms.Highlighted.position);
                     break;
                 case Moment.Dandelion:
                     if (_dandelions == null) break;

@@ -6,10 +6,11 @@ namespace GrowingUp
     /// <summary>
     /// SIDE QUEST: glowing mushrooms along the path. Touching a mushroom as the CHILD (with a hand, or by
     /// bumping into it) makes it light up for a few seconds with a little "bling" and a puff of sparkles.
-    /// If "interactive" lists some mushrooms, only THOSE glow (purple, the optional / playful colour), react
-    /// to touch and get the purple outline; the others are ordinary mushrooms. After the first touch a
-    /// mushroom's glow and outline are gone for good (it still lights up briefly when touched).
-    /// Empty = every mushroom glows and reacts (the fairy ring).
+    /// Every mushroom reacts to touch. If "interactive" lists some (the path), only ONE of them - the one
+    /// closest to the start point - gets the purple guiding glow and outline (the optional / playful colour),
+    /// to introduce the mechanic. After its first touch that glow and outline are gone for good, and no other
+    /// mushroom is highlighted afterwards; the rest have no glow of their own, they only light up when touched.
+    /// Empty = every mushroom glows softly all the time (the fairy ring).
     /// One manager for all mushrooms under this object (cheap: one Update, distance checks only).
     /// The mushrooms' material must have _EMISSION enabled (the builder sets this up).
     /// </summary>
@@ -25,8 +26,9 @@ namespace GrowingUp
         public AudioSource bling;
         public ParticleSystem sparkle;
 
-        [Header("Which mushrooms are interactive")]
-        [Tooltip("Only these glow, react to touch and get a pink outline. Empty = all of them.")]
+        [Header("Guiding glow")]
+        [Tooltip("Candidates for the purple guiding glow: only the one closest to the start point is highlighted. " +
+                 "All mushrooms react to touch either way. Empty = every mushroom glows softly (no outline).")]
         public Transform[] interactive;
         public Material outlineMaterial;
 
@@ -37,16 +39,23 @@ namespace GrowingUp
         [Tooltip("Each mushroom gets one of these tints (fairy colours).")]
         public Color[] idleTints = { new Color(0.45f, 1f, 0.8f), new Color(0.75f, 0.55f, 1f), new Color(1f, 0.55f, 0.85f), new Color(0.55f, 0.8f, 1f) };
 
-        class Shroom { public bool on = true, used; public InteractOutline outline; public Renderer[] rends; public Bounds bounds; public float until; public float lit; public float phase; public Color tint; }
+        class Shroom { public bool used; public InteractOutline outline; public Renderer[] rends; public Bounds bounds; public float until; public float lit; public float phase; public Color tint; }
         readonly List<Shroom> _list = new List<Shroom>();
         MaterialPropertyBlock _mpb;
         OVRCameraRig _rig;
         public int Touches { get; private set; }
+        /// The one highlighted mushroom (null = none, e.g. the fairy ring).
+        public Transform Highlighted { get; private set; }
+        /// True once the highlighted mushroom has been touched (its glow is gone for good).
+        public bool HighlightUsed => _highlight != null && _highlight.used;
+        Shroom _highlight;
 
         void Start()
         {
             if (_mpb == null) _mpb = new MaterialPropertyBlock();
             _rig = FindAnyObjectByType<OVRCameraRig>();
+            bool guided = interactive != null && interactive.Length > 0;
+            if (guided) Highlighted = ClosestToStart();
             foreach (Transform t in transform)
             {
                 if (bling != null && t == bling.transform) continue;
@@ -55,12 +64,13 @@ namespace GrowingUp
                 if (rs.Length == 0) continue;
                 var b = rs[0].bounds;
                 foreach (var r in rs) b.Encapsulate(r.bounds);
-                bool on = interactive == null || interactive.Length == 0 || System.Array.IndexOf(interactive, t) >= 0;
-                var s = new Shroom { on = on, rends = rs, bounds = b, phase = Random.value * 6.2832f,
+                bool lit = !guided || t == Highlighted;
+                var s = new Shroom { used = !lit, rends = rs, bounds = b, phase = Random.value * 6.2832f,
                     tint = idleTints != null && idleTints.Length > 0 ? idleTints[_list.Count % idleTints.Length] : glowColor };
                 _list.Add(s);
-                if (!on) { Apply(s, Color.black); continue; } // an ordinary mushroom: no glow, no touch
-                if (interactive != null && interactive.Length > 0 && outlineMaterial != null && t.GetComponent<InteractOutline>() == null)
+                if (!lit) { Apply(s, Color.black); continue; } // no glow of its own, but it still lights up when touched
+                if (guided) _highlight = s;
+                if (guided && outlineMaterial != null && t.GetComponent<InteractOutline>() == null)
                 {
                     var o = t.gameObject.AddComponent<InteractOutline>();
                     o.outlineMaterial = outlineMaterial; o.colour = InteractOutline.OptionalPurple;
@@ -94,7 +104,6 @@ namespace GrowingUp
             float w = 6.2832f / Mathf.Max(0.5f, breathSeconds);
             foreach (var s in _list)
             {
-                if (!s.on) continue;
                 if (child && now > s.until - glowSeconds + 0.6f)
                 {
                     bool touched = false;
@@ -126,6 +135,22 @@ namespace GrowingUp
             }
         }
 
+        /// The candidate closest to where the child starts (the intro spot); the first one if there is none.
+        Transform ClosestToStart()
+        {
+            var story = StoryManager.Instance;
+            Transform start = story != null ? story.SpawnFor(StoryStep.Intro) : null;
+            Transform best = null; float bestD = float.MaxValue;
+            foreach (var t in interactive)
+            {
+                if (t == null) continue;
+                if (start == null) return t;
+                Vector3 d = t.position - start.position; d.y = 0f;
+                if (d.sqrMagnitude < bestD) { bestD = d.sqrMagnitude; best = t; }
+            }
+            return best;
+        }
+
         void Apply(Shroom s, Color c)
         {
             foreach (var rend in s.rends)
@@ -142,7 +167,7 @@ namespace GrowingUp
             s.until = Time.time + glowSeconds;
             if (!wasDark) return;
             Touches++;
-            if (interactive != null && interactive.Length > 0)
+            if (s == _highlight)
             {
                 s.used = true; // first touch: its guiding glow goes away for good
                 if (s.outline != null) s.outline.MarkUsed();

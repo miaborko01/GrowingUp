@@ -53,10 +53,21 @@ namespace GrowingUp.EditorTools
                 o.dandelion = ch.dandelion != null ? ch.dandelion : ch.GetComponentInParent<Dandelion>();
                 n++;
             }
+            // the adult's bush: the leaves closest to each invisible handle glow yellow once the hint has appeared
             foreach (var bp in Object.FindObjectsByType<BranchPull>(FindObjectsInactive.Include))
             {
+                if (bp.attach == null) continue;
+                var leaves = new System.Collections.Generic.List<MeshRenderer>();
+                foreach (var r in bp.attach.parent.GetComponentsInChildren<MeshRenderer>())
+                    if (r.name.StartsWith("Leaves")) leaves.Add(r);
+                Vector3 hp = bp.attach.position;
+                leaves.Sort((a, b) => Vector3.Distance(a.bounds.ClosestPoint(hp), hp).CompareTo(Vector3.Distance(b.bounds.ClosestPoint(hp), hp)));
+                if (leaves.Count > 3) leaves.RemoveRange(3, leaves.Count - 3);
                 var o = bp.gameObject.AddComponent<InteractOutline>();
-                o.outlineMaterial = mat; o.forAge = InteractOutline.Who.Adult; o.onlyDuringStep = true; o.step = StoryStep.AdultReturn;
+                o.style = InteractOutline.Style.Tint; // a border would paint the see-through leaves solid
+                o.outlineMaterial = mat; o.colour = InteractOutline.MandatoryYellow; o.waitForReveal = true;
+                o.forAge = InteractOutline.Who.Adult; o.onlyDuringStep = true; o.step = StoryStep.AdultReturn;
+                o.targets = leaves.ToArray();
                 n++;
             }
             foreach (var rb in Object.FindObjectsByType<RiverBridge>(FindObjectsInactive.Include))
@@ -456,24 +467,18 @@ namespace GrowingUp.EditorTools
             const float L = 2.5f, Rad = 0.1f;
             var logMesh = MeshGen.Log("HD_BridgeLog", L, Rad, 41);
             var mats = WorldBuilder.LogMats();
-            var guideMat = TransparentUnlit("M_GuideLog", new Color(0.85f, 0.85f, 0.8f, 0.18f));
 
             float[] offs = { 0f, -0.21f, 0.21f };
-            var slots = new Transform[offs.Length]; var guides = new GameObject[offs.Length];
+            var slots = new Transform[offs.Length];
             for (int i = 0; i < offs.Length; i++)
             {
                 var s = new GameObject("BridgeSlot_" + i).transform; s.SetParent(bridge, false);
                 s.SetPositionAndRotation(new Vector3(bx + offs[i], 0f, rz), Quaternion.Euler(0f, 90f + (i - 1) * 2f, 0f));
-                slots[i] = s;
-                var g = new GameObject("Guide_" + i + " (where the log goes)"); g.transform.SetParent(s, false);
-                g.AddComponent<MeshFilter>().sharedMesh = logMesh;
-                var gr = g.AddComponent<MeshRenderer>(); gr.sharedMaterial = guideMat; gr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                g.SetActive(false);
-                guides[i] = g;
+                slots[i] = s; // nothing lies in the river until the adult drops a log there
             }
 
-            // 4 logs lying on the far bank (the adult comes from that side), one spare
-            var logs = new GrabbableItem[4];
+            // 3 logs lying on the far bank (the adult comes from that side), one per slot
+            var logs = new GrabbableItem[offs.Length];
             for (int i = 0; i < logs.Length; i++)
             {
                 var go = new GameObject("BridgeLog_" + i + " (adult: grab + drop in the river)");
@@ -504,7 +509,7 @@ namespace GrowingUp.EditorTools
             var snds = new System.Collections.Generic.List<ProceduralAudio>();
             foreach (Transform t in GameObject.Find("World/River").transform) if (t.name.StartsWith("RiverSound")) snds.Add(t.GetComponent<ProceduralAudio>());
             rb.riverSounds = snds.ToArray();
-            rb.logs = logs; rb.slots = slots; rb.guides = guides;
+            rb.logs = logs; rb.slots = slots;
             rb.gapBlocker = gap; rb.bankWalls = new Collider[] { wl, wr };
             rb.riverZ = rz; rb.halfWidth = hw;
             rb.splashFx = splash; rb.splashSound = splashSnd;
@@ -583,8 +588,7 @@ namespace GrowingUp.EditorTools
             var mouth = new GameObject("TunnelEntranceGlow").transform; mouth.SetParent(root, false); mouth.localPosition = new Vector3(0f, 0f, -0.05f);
             Highlight(mouth, new Vector3(0f, ceil * 0.5f, 0f), halfW, StoryStep.BushTunnel);
 
-            // ADULT: a grabbable branch on each half, at hand height on the side the adult comes back from
-            var barkMats = WorldBuilder.LogMats();
+            // ADULT: an invisible grab handle in the leaves of each half, at hand height on the side the adult comes back from
             foreach (var side in new[] { -1, 1 })
             {
                 var half = side < 0 ? left : right;
@@ -594,15 +598,13 @@ namespace GrowingUp.EditorTools
                 var br = new GameObject(side < 0 ? "Branch_Left (adult: grab + pull left)" : "Branch_Right (adult: grab + pull right)");
                 br.transform.SetParent(root, false);
                 br.transform.SetPositionAndRotation(attach.position, attach.rotation);
-                var stick = new GameObject("Stick"); stick.transform.SetParent(br.transform, false);
-                stick.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
-                stick.transform.localScale = new Vector3(0.7f, 0.25f, 0.25f);
-                stick.AddComponent<MeshFilter>().sharedMesh = WorldBuilder.HDLog(1);
-                stick.AddComponent<MeshRenderer>().sharedMaterials = barkMats;
-                stick.transform.localPosition = new Vector3(0f, -0.03f, 0f);
-                WorldBuilder.PlaceHDBush(br.transform, "Leaves", br.transform.TransformPoint(new Vector3(0f, -0.05f, -0.3f)), 0f, new Vector3(0.35f, 0.3f, 0.35f), 2, false);
+                // no visible branch: the adult grabs the bush itself (its leaves around this handle glow after the hint)
                 var grabCol = br.AddComponent<CapsuleCollider>(); grabCol.direction = 2; grabCol.radius = 0.05f; grabCol.height = 0.7f;
-                var item = MakeGrabbable(br, 1f, false, 0.12f);
+                var item = MakeGrabbable(br, 1f, false, 0.28f);
+                // grab anywhere on the glowing leaves of this half (above the child's head, so the crawl is unaffected)
+                var vol = new GameObject("GrabVolume (leaves)"); vol.transform.SetParent(br.transform, false);
+                vol.transform.SetPositionAndRotation(root.TransformPoint(new Vector3(side * 0.47f, 1.22f, len + 0.3f)), root.rotation);
+                var vb = vol.AddComponent<BoxCollider>(); vb.isTrigger = true; vb.size = new Vector3(0.88f, 0.95f, 1f);
                 var so = new SerializedObject(item.GetComponent<Grabbable>());
                 so.FindProperty("_throwWhenUnselected").boolValue = false;
                 so.ApplyModifiedPropertiesWithoutUndo();
@@ -702,9 +704,10 @@ namespace GrowingUp.EditorTools
         public static void BuildAdultDusk()
         {
             var root = StationRoot("AdultDusk");
-            // mosquitoes between the river and the log
+            // mosquitoes before and after the river, never at the crossing (they'd get in the way of the bridge)
             var ms = root.gameObject.AddComponent<MosquitoSwarm>();
-            ms.zMin = WorldBuilder.LogZ + 0.4f; ms.zMax = WorldBuilder.RiverZ - WorldBuilder.RiverHalfWidth - 0.2f;
+            ms.areas = new[] { new Vector2(WorldBuilder.LogZ + 0.4f, WorldBuilder.RiverZ - WorldBuilder.RiverHalfWidth - 1.3f),
+                               new Vector2(WorldBuilder.RiverZ + WorldBuilder.RiverHalfWidth + 2.3f, WorldBuilder.TunnelZ0 - 0.2f) };
             var dark = new Color(0.04f, 0.04f, 0.04f, 0.9f);
             var sw = new GameObject("Mosquitoes").AddComponent<ParticleSystem>(); sw.transform.SetParent(root, false);
             sw.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
