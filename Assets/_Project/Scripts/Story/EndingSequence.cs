@@ -26,14 +26,14 @@ namespace GrowingUp
         [Header("At the house")]
         [Tooltip("The hint to pick up the teddy appears when the adult is this close to it (m, flat).")]
         public float hintDistance = 4f;
-        public string hintText = "Pick up the glowing teddy bear.";
+        [TextArea(2, 4)] public string hintText = "Pick up the glowing teddy bear.\n<size=72%><color=#D8D8D8><b><color=#FFFFFF>Pick up:</color></b> reach it and HOLD the GRIP button (side of the controller, middle finger).</color></size>";
         [Tooltip("Seconds the hint stays on screen.")]
-        public float hintSeconds = 6f;
+        public float hintSeconds = 12f;
 
         [Header("The question")]
         [TextArea(2, 4)] public string question = "<i>\"You can enter the house, but no one is there anymore.\nWould you like to return to your childhood?\"</i>";
         public string choiceTitle = "CHOICE";
-        [TextArea(2, 3)] public string choiceText = "A   Yes, return to my childhood\nB   No, stay";
+        [TextArea(2, 3)] public string choiceText = "Press A   Yes, return to my childhood\nPress B   No, stay\n<size=72%><color=#D8D8D8>(A and B are on the RIGHT controller)</color></size>";
 
         [Header("Yes: back to childhood")]
         [Tooltip("Seconds to shrink back into the child.")]

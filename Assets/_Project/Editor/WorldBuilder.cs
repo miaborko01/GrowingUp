@@ -232,9 +232,9 @@ namespace GrowingUp.EditorTools
             ground.transform.position = new Vector3(0f, 0f, 14f);
             ground.transform.rotation = Quaternion.identity;
             ground.transform.localScale = new Vector3(5f, 1f, 6.4f); // 50 m x 64 m
-            var gm = Mat("M_Ground", new Color(0.62f, 0.78f, 0.5f), 0.08f);
-            gm.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(FFTex + "grass01.tga"));
-            gm.SetTextureScale("_BaseMap", new Vector2(34f, 44f));
+            // plain forest floor (no painted grass texture): the Polytope grass meshes are the grass
+            var gm = Mat("M_Ground", new Color(0.30f, 0.37f, 0.19f), 0.08f);
+            gm.SetTexture("_BaseMap", null);
             ground.GetComponent<Renderer>().sharedMaterial = gm;
             GameObjectUtility.SetStaticEditorFlags(ground, StaticEditorFlags.BatchingStatic);
         }
@@ -511,9 +511,8 @@ namespace GrowingUp.EditorTools
 
             // Static environment at the stations
             var env = new GameObject("StationEnvironment").transform; env.SetParent(root, false);
-            var clearing = Mat("M_ClearingGrass", new Color(0.5f, 0.62f, 0.36f), 0.05f);
-            clearing.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(FFTex + "grass01.tga"));
-            clearing.SetTextureScale("_BaseMap", new Vector2(3f, 3f));
+            var clearing = Mat("M_ClearingGrass", new Color(0.33f, 0.41f, 0.21f), 0.05f);
+            clearing.SetTexture("_BaseMap", null);
             Prim(PrimitiveType.Cylinder, "FairyRing_Clearing", env, FairyRingCenter + Vector3.up * 0.004f, new Vector3((RingRadius + 1.3f) * 2f, 0.002f, (RingRadius + 1.3f) * 2f), clearing, false);
             var tree = Place(FF + "tree_1.prefab", env, FairyRingCenter + new Vector3(0.8f, 0f, 3.6f), 200f, 0.55f, true);
             if (tree) tree.name = "OldTree";

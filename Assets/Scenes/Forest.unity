@@ -215757,15 +215757,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.EndingSequence
   teddy: {fileID: 4111211255536300505}
   hintDistance: 4
-  hintText: Pick up the glowing teddy bear.
-  hintSeconds: 6
+  hintText: 'Pick up the glowing teddy bear.
+
+    <size=72%><color=#D8D8D8><b><color=#FFFFFF>Pick up:</color></b> reach it and HOLD the GRIP button (side of the controller, middle finger).</color></size>'
+  hintSeconds: 12
   question: '<i>"You can enter the house, but no one is there anymore.
 
     Would you like to return to your childhood?"</i>'
   choiceTitle: CHOICE
-  choiceText: 'A   Yes, return to my childhood
+  choiceText: 'Press A   Yes, return to my childhood
 
-    B   No, stay'
+    Press B   No, stay
+
+    <size=72%><color=#D8D8D8>(A and B are on the RIGHT controller)</color></size>'
   returnSeconds: 4
   stayPause: 1.5
   fadeSeconds: 3.5
@@ -331194,45 +331198,59 @@ MonoBehaviour:
   guides:
   - moment: 0
     kind: 1
-    text: 'Let''s go explore!
+    text: 'Let''s go explore! Follow the path into the forest.
 
-      <size=78%><color=#D8D8D8>Walk: Push the left thumbstick forward.</color></size>'
+      <size=72%><color=#D8D8D8><b><color=#FFFFFF>Walk:</color></b> push the LEFT thumbstick.
+
+      <b><color=#FFFFFF>Turn:</color></b> push the RIGHT thumbstick left or right.</color></size>'
     zoneRadius: 1.5
     enabled: 1
   - moment: 1
     kind: 0
-    text: Play around!
+    text: 'Play around! The glowing mushroom wants to be touched.
+
+      <size=72%><color=#D8D8D8><b><color=#FFFFFF>Touch:</color></b> reach out and tap it with your hand (or just walk into it).</color></size>'
     zoneRadius: 1.2
     enabled: 1
   - moment: 2
     kind: 0
-    text: Play around!
+    text: 'Play around! Pick the glowing dandelion and blow on it.
+
+      <size=72%><color=#D8D8D8><b><color=#FFFFFF>Pick:</color></b> reach it and HOLD the GRIP button (side of the controller, middle finger).
+
+      <b><color=#FFFFFF>Blow:</color></b> keep holding and bring it close to your mouth.</color></size>'
     zoneRadius: 1.5
     enabled: 1
   - moment: 3
     kind: 1
-    text: 'Grab something to help you climb over!
+    text: 'The log is too high! Push the glowing rock next to it and climb over.
 
-      <size=78%><color=#D8D8D8>Grab: Press the grip button.</color></size>'
+      <size=72%><color=#D8D8D8><b><color=#FFFFFF>Move the rock:</color></b> reach it, HOLD the GRIP button and drag it against the log. Let go of GRIP to leave it there.
+
+      <b><color=#FFFFFF>Climb:</color></b> press A (right controller) to jump onto the rock, then A again to jump over the log.</color></size>'
     zoneRadius: 1.8
     enabled: 1
   - moment: 4
     kind: 1
-    text: 'Let''s hop across the rocks!
+    text: 'Let''s hop across the glowing stones! Find them a bit to the right.
 
-      <size=78%><color=#D8D8D8>Jump: Press A.</color></size>'
+      <size=72%><color=#D8D8D8><b><color=#FFFFFF>Jump:</color></b> walk with the LEFT thumbstick and press A (right controller) to hop from stone to stone.</color></size>'
     zoneRadius: 1.6
     enabled: 1
   - moment: 5
     kind: 1
-    text: What's hiding in there? Let's crawl through!
+    text: 'What''s hiding in there? Let''s crawl through the tunnel!
+
+      <size=72%><color=#D8D8D8><b><color=#FFFFFF>Crawl:</color></b> keep pushing the LEFT thumbstick forward until you are out the other side.</color></size>'
     zoneRadius: 2
     enabled: 1
   - moment: 6
     kind: 1
     text: 'Taste a magic berry!
 
-      <size=78%><color=#D8D8D8>Grab one and bring it to your mouth.</color></size>'
+      <size=72%><color=#D8D8D8><b><color=#FFFFFF>Pick:</color></b> reach a glowing berry and HOLD the GRIP button.
+
+      <b><color=#FFFFFF>Eat:</color></b> keep holding and bring it to your mouth.</color></size>'
     zoneRadius: 1.6
     enabled: 1
   - moment: 7
@@ -331242,12 +331260,18 @@ MonoBehaviour:
     enabled: 0
   - moment: 8
     kind: 1
-    text: Cross the river.
+    text: 'Cross the river. Build a bridge with the logs on the bank.
+
+      <size=72%><color=#D8D8D8><b><color=#FFFFFF>Carry:</color></b> reach a log and HOLD the GRIP button.
+
+      <b><color=#FFFFFF>Place:</color></b> hold it over the river at the crossing and let go of GRIP. Three logs make the bridge.</color></size>'
     zoneRadius: 2
     enabled: 1
   - moment: 9
     kind: 1
-    text: Step over the branch.
+    text: 'Step over the branch.
+
+      <size=72%><color=#D8D8D8><b><color=#FFFFFF>Jump:</color></b> walk up to it and press A (right controller).</color></size>'
     zoneRadius: 2
     enabled: 1
   warningTitle: CAREFUL!
@@ -331256,16 +331280,17 @@ MonoBehaviour:
   popUpVolume: 0.8
   levelCompleteClip: {fileID: 8300000, guid: ba8a081f603e34a0a9c613712f455945, type: 3}
   levelCompleteVolume: 1
-  showSeconds: 6
+  showSeconds: 12
+  walkAwayMargin: 3
   walkHintDelay: 1.5
   walkDoneDistance: 1
   title: HINT
   optionalColour: {r: 0.74, g: 0.5, b: 1, a: 1}
   mandatoryColour: {r: 1, g: 0.84, b: 0.25, a: 1}
-  screenCorner: {x: 0.94, y: 0.94}
-  cardDistance: 0.9
-  visibleAspect: 1.5
-  cardWidth: 0.42
+  cardDistance: 1
+  sideAngle: 14
+  heightOffset: -0.04
+  cardWidth: 0.5
   frameColour: {r: 1, g: 0.82, b: 0.45, a: 0.95}
   backgroundColour: {r: 0.09, g: 0.08, b: 0.07, a: 1}
   textColour: {r: 1, g: 1, b: 1, a: 1}

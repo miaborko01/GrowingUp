@@ -19,7 +19,7 @@ MonoBehaviour:
     walkSpeed: 1
     runMultiplier: 1.2
     maxStep: 0.1
-    jumpHeight: 0.3
+    jumpHeight: 0.22
     maxClimbHeight: 0.55
     bodyTop: {r: 1, g: 0.78, b: 0.18, a: 1}
     bodyBottom: {r: 0.22, g: 0.45, b: 0.85, a: 1}

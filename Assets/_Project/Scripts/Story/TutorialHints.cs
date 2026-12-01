@@ -12,16 +12,20 @@ namespace GrowingUp
     ///  - YELLOW = mandatory tasks (log, river, bush, berries; the adult's river and log). The adult's bush has
     ///    no guidance at all (no hint, no glow).
     /// A hint pops up (with the "Pop Up" sound) when the player comes close to its object or obstacle, only
-    /// once, and stays ~6 s; it goes as soon as the task is done or the player walks away. A task's guiding
+    /// once, and stays ~12 s; it goes as soon as the task is done or the player walks well away. Each hint
+    /// says exactly which Meta Quest controller button to use. A task's guiding
     /// glow (the rock at the log, the stepping stones, the adult's bridge logs) only lights up
     /// after its hint has appeared, and every glow goes out for good after the first interaction (grab,
     /// touch, step on it). The "Level Complete" sound plays once when the CHILD finishes a mandatory task
     /// (log, river, bush) - never for the adult. Falling into the river shows a warning.
     /// The child's words are playful and curious; the adult's are short and neutral.
     ///
-    /// The card is pinned to the top-right corner of the view (head-locked, drawn over everything). Story
-    /// lines (mother, monologue, question) stay in the middle (Subtitles). EndingSequence uses ShowMessage().
-    /// Controls (Meta Comprehensive Interaction Rig): left stick = walk, A = jump, Grip = grab.
+    /// The card is FIXED IN THE WORLD: it appears in front of the player (a little to the right, at eye
+    /// height, facing them) and stays exactly there - it doesn't follow the head, so it is calm and easy to
+    /// read. It is drawn over everything. Story lines (mother, monologue, question) stay in the middle
+    /// (Subtitles). EndingSequence uses ShowMessage().
+    /// Controls (Meta Comprehensive Interaction Rig): left thumbstick = walk, right thumbstick = turn,
+    /// A (right controller) = jump, grip button (side, middle finger) = grab, hold to carry, let go to drop.
     /// </summary>
     [DefaultExecutionOrder(50)]
     public class TutorialHints : MonoBehaviour
@@ -41,7 +45,8 @@ namespace GrowingUp
             [System.NonSerialized] public bool shown;
         }
 
-        const string Ctl = "\n<size=78%><color=#D8D8D8>";
+        // the controller line under each hint (smaller, light grey; button names in white bold)
+        const string Ctl = "\n<size=72%><color=#D8D8D8>";
         const string CtlEnd = "</color></size>";
 
         public Guide[] guides = Defaults();
@@ -50,22 +55,40 @@ namespace GrowingUp
         {
             // child: playful, curious
             new Guide { moment = Moment.Walk, kind = Kind.Mandatory, zoneRadius = 1.5f,
-                text = "Let's go explore!" + Ctl + "Walk: Push the left thumbstick forward." + CtlEnd },
-            new Guide { moment = Moment.Mushrooms, kind = Kind.Optional, zoneRadius = 1.2f, text = "Play around!" },
-            new Guide { moment = Moment.Dandelion, kind = Kind.Optional, zoneRadius = 1.5f, text = "Play around!" },
+                text = "Let's go explore! Follow the path into the forest." + Ctl +
+                       "<b><color=#FFFFFF>Walk:</color></b> push the LEFT thumbstick.\n" +
+                       "<b><color=#FFFFFF>Turn:</color></b> push the RIGHT thumbstick left or right." + CtlEnd },
+            new Guide { moment = Moment.Mushrooms, kind = Kind.Optional, zoneRadius = 1.2f,
+                text = "Play around! The glowing mushroom wants to be touched." + Ctl +
+                       "<b><color=#FFFFFF>Touch:</color></b> reach out and tap it with your hand (or just walk into it)." + CtlEnd },
+            new Guide { moment = Moment.Dandelion, kind = Kind.Optional, zoneRadius = 1.5f,
+                text = "Play around! Pick the glowing dandelion and blow on it." + Ctl +
+                       "<b><color=#FFFFFF>Pick:</color></b> reach it and HOLD the GRIP button (side of the controller, middle finger).\n" +
+                       "<b><color=#FFFFFF>Blow:</color></b> keep holding and bring it close to your mouth." + CtlEnd },
             new Guide { moment = Moment.Log, kind = Kind.Mandatory, zoneRadius = 1.8f,
-                text = "Grab something to help you climb over!" + Ctl + "Grab: Press the grip button." + CtlEnd },
+                text = "The log is too high! Push the glowing rock next to it and climb over." + Ctl +
+                       "<b><color=#FFFFFF>Move the rock:</color></b> reach it, HOLD the GRIP button and drag it against the log. Let go of GRIP to leave it there.\n" +
+                       "<b><color=#FFFFFF>Climb:</color></b> press A (right controller) to jump onto the rock, then A again to jump over the log." + CtlEnd },
             new Guide { moment = Moment.River, kind = Kind.Mandatory, zoneRadius = 1.6f,
-                text = "Let's hop across the rocks!" + Ctl + "Jump: Press A." + CtlEnd },
+                text = "Let's hop across the glowing stones! Find them a bit to the right." + Ctl +
+                       "<b><color=#FFFFFF>Jump:</color></b> walk with the LEFT thumbstick and press A (right controller) to hop from stone to stone." + CtlEnd },
             new Guide { moment = Moment.Bush, kind = Kind.Mandatory, zoneRadius = 2f,
-                text = "What's hiding in there? Let's crawl through!" },
+                text = "What's hiding in there? Let's crawl through the tunnel!" + Ctl +
+                       "<b><color=#FFFFFF>Crawl:</color></b> keep pushing the LEFT thumbstick forward until you are out the other side." + CtlEnd },
             new Guide { moment = Moment.Berries, kind = Kind.Mandatory, zoneRadius = 1.6f,
-                text = "Taste a magic berry!" + Ctl + "Grab one and bring it to your mouth." + CtlEnd },
+                text = "Taste a magic berry!" + Ctl +
+                       "<b><color=#FFFFFF>Pick:</color></b> reach a glowing berry and HOLD the GRIP button.\n" +
+                       "<b><color=#FFFFFF>Eat:</color></b> keep holding and bring it to your mouth." + CtlEnd },
             // adult: short, neutral, task-oriented
             // the adult's bush: no guidance at all (enabled = false)
             new Guide { moment = Moment.AdultBush, kind = Kind.Mandatory, zoneRadius = 2.2f, text = "Pass through the bush.", enabled = false },
-            new Guide { moment = Moment.AdultRiver, kind = Kind.Mandatory, zoneRadius = 2f, text = "Cross the river." },
-            new Guide { moment = Moment.AdultLog, kind = Kind.Mandatory, zoneRadius = 2f, text = "Step over the branch." },
+            new Guide { moment = Moment.AdultRiver, kind = Kind.Mandatory, zoneRadius = 2f,
+                text = "Cross the river. Build a bridge with the logs on the bank." + Ctl +
+                       "<b><color=#FFFFFF>Carry:</color></b> reach a log and HOLD the GRIP button.\n" +
+                       "<b><color=#FFFFFF>Place:</color></b> hold it over the river at the crossing and let go of GRIP. Three logs make the bridge." + CtlEnd },
+            new Guide { moment = Moment.AdultLog, kind = Kind.Mandatory, zoneRadius = 2f,
+                text = "Step over the branch." + Ctl +
+                       "<b><color=#FFFFFF>Jump:</color></b> walk up to it and press A (right controller)." + CtlEnd },
         };
 
         [Header("River warning (child falls in)")]
@@ -81,27 +104,27 @@ namespace GrowingUp
         [Range(0f, 1f)] public float levelCompleteVolume = 1f;
 
         [Header("Timing")]
-        [Tooltip("Seconds a hint stays on screen (enough to read it).")]
-        public float showSeconds = 6f;
+        [Tooltip("Seconds a hint stays up (enough to read it calmly).")]
+        public float showSeconds = 12f;
+        [Tooltip("A hint goes when the player walks this far (m) past its zone.")]
+        public float walkAwayMargin = 3f;
         [Tooltip("Seconds after the intro before the walking hint.")]
         public float walkHintDelay = 1.5f;
         [Tooltip("Walking is done once the body is this far (m) from the start.")]
         public float walkDoneDistance = 1f;
 
-        [Header("Card (corner of the view)")]
+        [Header("Card (fixed in the world, in front of the player)")]
         public string title = "HINT";
         public Color optionalColour = new Color(0.74f, 0.5f, 1f, 1f);
         public Color mandatoryColour = new Color(1f, 0.84f, 0.25f, 1f);
-        [Tooltip("Where the card's top-right corner is pinned on the screen (viewport: 0,0 = bottom-left, " +
-                 "1,1 = top-right). Lower the numbers if the lens edge cuts it off in the headset.")]
-        public Vector2 screenCorner = new Vector2(0.94f, 0.94f);
-        [Tooltip("Distance of the card from the eyes (m at adult size, scaled with the body like the subtitles).")]
-        public float cardDistance = 0.9f;
-        [Tooltip("Headset only: width/height of the comfortable view the corner is taken from. In the editor the " +
-                 "Game view's own shape is used.")]
-        public float visibleAspect = 1.5f;
-        [Tooltip("Card width (m at adult size, 0.9 m from the eyes).")]
-        public float cardWidth = 0.42f;
+        [Tooltip("Distance of the card from the eyes when it appears (m at adult size, scaled with the body).")]
+        public float cardDistance = 1f;
+        [Tooltip("How far to the right of the view direction the card appears (degrees), so it doesn't cover the task.")]
+        public float sideAngle = 14f;
+        [Tooltip("Height of the card's centre relative to the eyes (m at adult size, scaled with the body).")]
+        public float heightOffset = -0.04f;
+        [Tooltip("Card width (m at adult size).")]
+        public float cardWidth = 0.5f;
         [Tooltip("Frame colour of messages that aren't hints (the final choice).")]
         public Color frameColour = new Color(1f, 0.82f, 0.45f, 0.95f);
         public Color backgroundColour = new Color(0.09f, 0.08f, 0.07f, 1f);
@@ -122,7 +145,6 @@ namespace GrowingUp
 
         // ------------------------------------------------------------------ state
         RectTransform _card;
-        Camera _cam;
         CanvasGroup _group;
         Image _frame;
         TextMeshProUGUI _body, _title;
@@ -227,7 +249,7 @@ namespace GrowingUp
             {
                 bool gone = Time.time - _shownAt > showSeconds || (!child && !adult);
                 if (_current != null && !gone)
-                    gone = Done(_current.moment, feet) || Distance(_current.moment, feet) > _current.zoneRadius + 1.5f;
+                    gone = Done(_current.moment, feet) || Distance(_current.moment, feet) > _current.zoneRadius + walkAwayMargin;
                 if (gone) { Hide(); _current = null; _warning = false; }
             }
 
@@ -408,28 +430,24 @@ namespace GrowingUp
         static float Flat(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return Vector3.Distance(a, b); }
 
         // ------------------------------------------------------------------ the card
-        /// A world-space canvas under the eye camera (1 unit = 1 mm at adult size): a coloured frame, a dark
-        /// background, the title (same colour as the frame) and the text. It grows with the text and is drawn
-        /// over the world, so leaves or the log never cover it.
+        /// A world-space canvas (1 unit = 1 mm at adult size): a coloured frame, a dark background, the title
+        /// (same colour as the frame) and the text. It grows with the text and is drawn over the world, so
+        /// leaves or the log never cover it. It is placed once when it opens and then stays put.
         void BuildCard()
         {
             var age = AgeController.Instance;
             Transform eye = age != null ? age.Head : null;
             if (eye == null) { Debug.LogWarning("[TutorialHints] No eye camera found."); return; }
 
-            var go = new GameObject("TutorialHintCard", typeof(RectTransform));
-            go.transform.SetParent(eye, false);
+            var go = new GameObject("TutorialHintCard", typeof(RectTransform)); // scene root: fixed in the world
             var canvas = go.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
             canvas.sortingOrder = 100;
             _group = go.AddComponent<CanvasGroup>();
             _group.interactable = false; _group.blocksRaycasts = false;
             _card = (RectTransform)go.transform;
-            _card.pivot = new Vector2(1f, 1f); // its top-right corner is the pinned point
+            _card.pivot = new Vector2(0.5f, 0.5f);
             _card.sizeDelta = new Vector2(cardWidth * 1000f, 100f);
-            _card.localScale = Vector3.one * 0.001f;
-            _cam = eye.GetComponent<Camera>();
-            PinToCorner();
 
             // frame = the card's own image; the background sits inside it, 3 px in
             _frame = go.AddComponent<Image>();
@@ -470,7 +488,7 @@ namespace GrowingUp
             _title.color = accent;
             _group.alpha = 0f; _shown = true; _shownAt = Time.time;
             _card.gameObject.SetActive(true);
-            PinToCorner();
+            PlaceInFront();
         }
 
         void Hide()
@@ -505,31 +523,21 @@ namespace GrowingUp
             return m;
         }
 
-        void LateUpdate()
+        /// Puts the card in front of the player (a little to the right, around eye height, facing them) and
+        /// leaves it there: it is fixed in the world, it never follows the head. Its size follows the body
+        /// scale, so the child and the adult see it at the same size.
+        void PlaceInFront()
         {
-            if (_card != null && _card.gameObject.activeSelf) PinToCorner();
-        }
-
-        /// Puts the card's top-right corner in the top-right corner of what the player actually sees: the LEFT
-        /// eye's frustum (its right edge is the narrow, nasal one, so both eyes see the card; it is also the eye
-        /// the editor's Game view mirrors), limited to a window of "visibleAspect" (in the editor: the Game view).
-        void PinToCorner()
-        {
-            if (_card == null) return;
-            float l = -1.1f, r = 1.1f, b = -1.1f, t = 1.1f; // tangents of the view edges (fallback ~48 deg)
-            if (_cam != null)
-            {
-                Matrix4x4 P = _cam.stereoEnabled ? _cam.GetStereoProjectionMatrix(Camera.StereoscopicEye.Left) : _cam.projectionMatrix;
-                l = (-1f + P.m02) / P.m00; r = (1f + P.m02) / P.m00;
-                b = (-1f + P.m12) / P.m11; t = (1f + P.m12) / P.m11;
-            }
-            float aspect = Application.isEditor ? (float)Screen.width / Mathf.Max(1, Screen.height) : visibleAspect;
-            float cy = (t + b) * 0.5f;
-            float halfH = Mathf.Min((t - b) * 0.5f, (r - l) * 0.5f / Mathf.Max(0.5f, aspect));
-            float x = Mathf.Lerp(l, r, screenCorner.x);
-            float y = cy + halfH * (2f * screenCorner.y - 1f);
-            _card.localPosition = new Vector3(x, y, 1f) * cardDistance; // eye-anchor space (scaled with the body)
-            _card.localRotation = Quaternion.identity; // flat to the screen, like a HUD: never tilts or swims
+            var age = AgeController.Instance;
+            Transform eye = age != null ? age.Head : null;
+            if (_card == null || eye == null) return;
+            float scale = Mathf.Max(0.05f, eye.lossyScale.y);
+            Vector3 fwd = eye.forward; fwd.y = 0f;
+            if (fwd.sqrMagnitude < 1e-4f) { fwd = eye.up; fwd.y = 0f; }
+            fwd = Quaternion.Euler(0f, sideAngle, 0f) * fwd.normalized;
+            Vector3 pos = eye.position + fwd * (cardDistance * scale) + Vector3.up * (heightOffset * scale);
+            _card.SetPositionAndRotation(pos, Quaternion.LookRotation(fwd, Vector3.up)); // upright, faces the player
+            _card.localScale = Vector3.one * (0.001f * scale);
         }
     }
 }

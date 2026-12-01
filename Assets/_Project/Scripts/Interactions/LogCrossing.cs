@@ -4,7 +4,7 @@ namespace GrowingUp
 {
     /// <summary>
     /// Main quest 1: the fallen log (child, step "Log").
-    /// A log lies across the path, too high for the tiny child to jump (top ~0.46 m, child jump 0.3 m).
+    /// A log lies across the path, too high for the tiny child to jump (top ~0.46 m, child jump 0.22 m).
     /// Both sides are blocked by a thicket. Rocks lie scattered along the way: the child pushes / pulls
     /// them (PushableRock) next to the log to build a little staircase, jumps up and climbs over.
     /// Reaching the far side completes the step. The rocks stay where the child left them.

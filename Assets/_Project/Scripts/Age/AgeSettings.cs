@@ -83,7 +83,7 @@ namespace GrowingUp
         {
             // 60 cm tall child (1.8 m adult x 0.333): taller than every mushroom, small next to bushes and logs
             rigScale = 0.333f, eyeHeight = 0.56f, bodyRadius = 0.09f,
-            walkSpeed = 1.5f, runMultiplier = 1.4f, maxStep = 0.06f, jumpHeight = 0.3f, teleportEnabled = false,
+            walkSpeed = 1.5f, runMultiplier = 1.4f, maxStep = 0.06f, jumpHeight = 0.22f, teleportEnabled = false,
             fog = false, fogDensity = 0f, sparkles = true, butterflies = true,
             lowPassCutoff = 22000f, natureGain = 1.4f, musicVolume = 0.35f,
         };
