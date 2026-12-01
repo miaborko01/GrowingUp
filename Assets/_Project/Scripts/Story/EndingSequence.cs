@@ -26,7 +26,7 @@ namespace GrowingUp
         [Header("At the house")]
         [Tooltip("The hint to pick up the teddy appears when the adult is this close to it (m, flat).")]
         public float hintDistance = 4f;
-        [TextArea(2, 4)] public string hintText = "Pick up the glowing teddy bear.\n<size=72%><color=#D8D8D8><b><color=#FFFFFF>Pick up:</color></b> reach it and HOLD the GRIP button (side of the controller, middle finger).</color></size>";
+        [TextArea(2, 4)] public string hintText = "Pick up the glowing teddy bear.\n<size=72%><color=#D8D8D8><b><color=#FFFFFF>Pick up:</color></b> reach down to it (or crouch: press the RIGHT thumbstick) and HOLD the GRIP button.</color></size>";
         [Tooltip("Seconds the hint stays on screen.")]
         public float hintSeconds = 12f;
 

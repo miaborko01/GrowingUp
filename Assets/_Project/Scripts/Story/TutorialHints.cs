@@ -75,7 +75,8 @@ namespace GrowingUp
                        "<b><color=#FFFFFF>Jump:</color></b> walk with the LEFT thumbstick and press A (right controller) to hop from stone to stone." + CtlEnd },
             new Guide { moment = Moment.Bush, kind = Kind.Mandatory, zoneRadius = 3f,
                 text = "What's hiding in there? Let's crawl through the tunnel!" + Ctl +
-                       "<b><color=#FFFFFF>Crawl:</color></b> keep pushing the LEFT thumbstick forward until you are out the other side." + CtlEnd },
+                       "<b><color=#FFFFFF>Crouch:</color></b> press down (click) the RIGHT thumbstick.\n" +
+                       "<b><color=#FFFFFF>Crawl:</color></b> then push the LEFT thumbstick forward until you are out the other side." + CtlEnd },
             new Guide { moment = Moment.Berries, kind = Kind.Mandatory, zoneRadius = 1.6f,
                 text = "Taste a magic berry!" + Ctl +
                        "<b><color=#FFFFFF>Pick:</color></b> reach a glowing berry and HOLD the GRIP button.\n" +

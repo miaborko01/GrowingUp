@@ -185,6 +185,16 @@ namespace GrowingUp.EditorTools
             return m;
         }
 
+        /// Replaces a rock's rounded collider with a flat-topped box (slightly inset), so it is easy to stand on.
+        public static void FlatTop(GameObject rock)
+        {
+            if (rock == null) return;
+            foreach (var c in rock.GetComponents<Collider>()) if (!c.isTrigger) Object.DestroyImmediate(c);
+            var b = rock.GetComponent<MeshFilter>().sharedMesh.bounds;
+            var box = rock.AddComponent<BoxCollider>();
+            box.center = b.center; box.size = new Vector3(b.size.x * 0.92f, b.size.y, b.size.z * 0.92f);
+        }
+
         public static void SetStatic(GameObject go)
         {
             foreach (var t in go.GetComponentsInChildren<Transform>(true))
@@ -447,7 +457,8 @@ namespace GrowingUp.EditorTools
             {
                 float z = RiverZ + StoneOffsets[k];
                 var pos = new Vector3(StonesX + R(-0.04f, 0.04f), 0f, z);
-                PlaceHDRock(stones, "SteppingStone_" + k, pos, R(0, 360), new Vector3(R(0.24f, 0.27f), R(0.11f, 0.13f), R(0.22f, 0.25f)), k, true, true);
+                var stone = PlaceHDRock(stones, "SteppingStone_" + k, pos, R(0, 360), new Vector3(R(0.24f, 0.27f) * 1.5f, R(0.11f, 0.13f), R(0.22f, 0.25f) * 1.2f), k, true, true);
+                FlatTop(stone); // easy to land on
                 var foam = Prim(PrimitiveType.Quad, "FoamRing_" + k, stones, pos + Vector3.up * 0.038f, Vector3.one * 0.42f, foamMat, false, Quaternion.Euler(90f, R(0, 360), 0f));
                 foam.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
@@ -514,7 +525,8 @@ namespace GrowingUp.EditorTools
             var env = new GameObject("StationEnvironment").transform; env.SetParent(root, false);
             var clearing = Mat("M_ClearingGrass", new Color(0.33f, 0.41f, 0.21f), 0.05f);
             clearing.SetTexture("_BaseMap", null);
-            Prim(PrimitiveType.Cylinder, "FairyRing_Clearing", env, FairyRingCenter + Vector3.up * 0.004f, new Vector3((RingRadius + 1.3f) * 2f, 0.002f, (RingRadius + 1.3f) * 2f), clearing, false);
+            // (no flat clearing disc: the forest floor runs through the fairy ring)
+            if (false) Prim(PrimitiveType.Cylinder, "FairyRing_Clearing", env, FairyRingCenter + Vector3.up * 0.004f, new Vector3((RingRadius + 1.3f) * 2f, 0.002f, (RingRadius + 1.3f) * 2f), clearing, false);
             var tree = Place(FF + "tree_1.prefab", env, FairyRingCenter + new Vector3(0.8f, 0f, 3.6f), 200f, 0.55f, true);
             if (tree) tree.name = "OldTree";
             SetStatic(env.gameObject);

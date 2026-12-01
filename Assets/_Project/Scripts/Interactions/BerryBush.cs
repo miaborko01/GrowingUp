@@ -18,6 +18,9 @@ namespace GrowingUp
         public float berryRadius = 0.015f;
         [Tooltip("A held berry has to stay at the mouth this long to be eaten (a deliberate bite, not passing the face).")]
         public float eatHoldSeconds = 0.35f;
+        [Tooltip("The berry must be pulled at least this much closer to the mouth after grabbing it (rig-local m, x body " +
+                 "scale: child 0.15 -> 5 cm) - so a berry grabbed with the hand already near the face isn't eaten at once.")]
+        public float pullTowardsMouth = 0.15f;
         [Tooltip("Keyboard / simulator testing only: holding a berry for 2 s eats it. Off for real play.")]
         public bool editorHoldToEat = false;
         public ParticleSystem bushGlow;
@@ -35,6 +38,7 @@ namespace GrowingUp
         public bool Revealed { get; private set; }
         public bool Eaten { get; private set; }
         MaterialPropertyBlock _mpb;
+        readonly System.Collections.Generic.Dictionary<GrabbableItem, float> _grabDist = new System.Collections.Generic.Dictionary<GrabbableItem, float>();
 
         void Awake()
         {
@@ -122,12 +126,18 @@ namespace GrowingUp
             foreach (var b in berries)
             {
                 if (b == null || b.Locked || !b.gameObject.activeInHierarchy) continue;
-                if (!b.IsHeld) continue; // only a berry in the hand, brought to the mouth
+                if (!b.IsHeld) { _grabDist.Remove(b); continue; } // only a berry in the hand, brought to the mouth
+                var mouth = MouthZone.Instance;
+                if (mouth == null) continue;
+                float dist = Vector3.Distance(b.transform.position, mouth.transform.position);
+                if (!_grabDist.TryGetValue(b, out float startDist)) { _grabDist[b] = dist; continue; }
+                // pulled towards the face since it was grabbed?
+                bool pulled = startDist - dist >= pullTowardsMouth * mouth.transform.lossyScale.x / 0.6f;
                 bool simEat = false;
 #if UNITY_EDITOR
                 simEat = editorHoldToEat && b.HeldSeconds > 2f; // optional keyboard testing shortcut
 #endif
-                if (simEat || MouthZone.HeldAtMouth(b, b.transform.position, berryRadius, eatHoldSeconds)) { Eat(b); break; }
+                if (simEat || (pulled && MouthZone.HeldAtMouth(b, b.transform.position, berryRadius, eatHoldSeconds))) { Eat(b); break; }
             }
         }
 
