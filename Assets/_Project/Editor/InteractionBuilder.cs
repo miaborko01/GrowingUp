@@ -320,7 +320,7 @@ namespace GrowingUp.EditorTools
             // low then high rock -> log top ~0.46 m. Child jump 0.22 m (+ the rounded capsule gliding over the edge) covers every ~0.23 m step.
             var scrape = Sfx(root, "SFX_RockScrape", ProceduralAudio.Kind.Scrape, 0.5f, Vector3.zero, 6f);
             // 25% smaller than first built: tops 0.13 m and 0.23 m, still enough with the 0.22 m jump to the 0.46 m log
-            Vector3[] sizes = { new Vector3(0.225f, 0.1275f, 0.2025f), new Vector3(0.225f, 0.2325f, 0.2025f) };
+            Vector3[] sizes = { new Vector3(0.225f, 0.1275f, 0.2025f), new Vector3(0.3375f, 0.2325f, 0.2025f) }; // the rock by the log: 1.5x wider
             Vector3[] spots = { WorldBuilder.OnPath(2.0f, 0.5f), WorldBuilder.OnPath(3.1f, -0.6f) };
             var rocks = new PushableRock[2];
             for (int i = 0; i < 2; i++)
