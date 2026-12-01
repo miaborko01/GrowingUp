@@ -16,6 +16,10 @@ namespace GrowingUp
 
         public GrabbableItem[] berries;
         public float berryRadius = 0.015f;
+        [Tooltip("A held berry has to stay at the mouth this long to be eaten (a deliberate bite, not passing the face).")]
+        public float eatHoldSeconds = 0.35f;
+        [Tooltip("Keyboard / simulator testing only: holding a berry for 2 s eats it. Off for real play.")]
+        public bool editorHoldToEat = false;
         public ParticleSystem bushGlow;
         public Color berryGlow = new Color(1f, 0.35f, 0.5f);
         [Tooltip("Strength of the berries' natural glow (child only).")]
@@ -118,13 +122,12 @@ namespace GrowingUp
             foreach (var b in berries)
             {
                 if (b == null || b.Locked || !b.gameObject.activeInHierarchy) continue;
+                if (!b.IsHeld) continue; // only a berry in the hand, brought to the mouth
                 bool simEat = false;
 #if UNITY_EDITOR
-                // Simulator / editor testing only (not in the headset build): bringing a berry to your mouth is hard
-                // with a keyboard, so holding a berry for 2 seconds eats it.
-                simEat = b.HeldSeconds > 2f;
+                simEat = editorHoldToEat && b.HeldSeconds > 2f; // optional keyboard testing shortcut
 #endif
-                if (MouthZone.IsAtMouth(b.transform.position, berryRadius) || simEat) { Eat(b); break; }
+                if (simEat || MouthZone.HeldAtMouth(b, b.transform.position, berryRadius, eatHoldSeconds)) { Eat(b); break; }
             }
         }
 

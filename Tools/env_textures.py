@@ -164,3 +164,35 @@ save("T_Bark_N", normal(hb, 7.0))
 mz = ss(0.74, 0.88, fbm(H, W, 2.0, 51, aniso=(2.0, 1.0)) + (0.5 - hb) * 0.15)  # small patches (the texture is tall)   # moss settles in the furrows first
 mc = col([0.27, 0.35, 0.13]) * (0.7 + 0.5 * fbm(H, W, 0.8, 52)[..., None])
 save("T_Bark_Mossy", lerp(b, mc, mz * 0.9))
+
+# ================================================================ FOREST BACKDROP (2048 x 512, tiles horizontally): tree-line silhouettes
+def treeline(seed, base_col, top_col, density):
+    W2, H2 = 2048, 512
+    rng = np.random.default_rng(seed)
+    a = Image.new("L", (W2 * 2, H2), 0); d = ImageDraw.Draw(a)
+    shade = Image.new("L", (W2 * 2, H2), 0); ds = ImageDraw.Draw(shade)
+    for _ in range(density):
+        x = rng.uniform(0, W2); h = rng.uniform(0.45, 0.95) * H2; r = rng.uniform(30, 75)
+        pine = rng.random() < 0.3
+        for off in (0, W2):
+            cx = x + off
+            d.rectangle([cx - r * 0.08, H2 - h * 0.55, cx + r * 0.08, H2], fill=255)            # trunk
+            if pine:
+                d.polygon([(cx, H2 - h), (cx - r * 0.9, H2 - h * 0.3), (cx + r * 0.9, H2 - h * 0.3)], fill=255)
+            else:
+                for k in range(7):                                                          # leafy crown from blobs
+                    bx = cx + rng.normal(0, r * 0.5); by = H2 - h + r + rng.normal(0, r * 0.45); br = r * rng.uniform(0.45, 0.8)
+                    d.ellipse([bx - br, by - br, bx + br, by + br], fill=255)
+                    ds.ellipse([bx - br * 0.6, by - br * 0.7, bx + br * 0.5, by + br * 0.2], fill=int(rng.uniform(60, 140)))
+    d.rectangle([0, H2 * 0.72, W2 * 2, H2], fill=255)                                       # dense undergrowth at the bottom
+    A = np.asarray(a).astype(np.float32)[:, :W2] / 255
+    A = np.maximum(A, np.asarray(a).astype(np.float32)[:, W2:] / 255)
+    L = np.maximum(np.asarray(shade).astype(np.float32)[:, :W2], np.asarray(shade).astype(np.float32)[:, W2:]) / 255
+    v = np.linspace(1, 0, H2)[:, None] * np.ones((1, W2))
+    c = lerp(col(base_col), col(top_col), np.clip(v * 1.3, 0, 1)) * (0.85 + 0.3 * fbm(H2, W2, 1.4, seed + 1)[..., None])
+    c = lerp(c, c * 1.25, L * 0.6)
+    Image.fromarray((np.dstack([np.clip(c, 0, 1), A]) * 255).astype(np.uint8), "RGBA").save(os.path.join(OUT, "T_Backdrop_%d.png" % seed))
+    print("T_Backdrop_%d" % seed)
+
+treeline(1, [0.10, 0.12, 0.07], [0.22, 0.27, 0.14], 150)   # near layer: darker, greener
+treeline(2, [0.20, 0.23, 0.18], [0.33, 0.37, 0.30], 190)   # far layer: lighter, hazier

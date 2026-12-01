@@ -29,6 +29,9 @@ namespace GrowingUp.EditorTools
             ImportTextures();
             Materials();
             Ground();
+            Backdrop();
+            FairyRingAndBerries();
+            BridgeGuide();
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
             AssetDatabase.SaveAssets();
             Debug.Log("[EnvironmentLook] Applied.");
@@ -167,7 +170,9 @@ namespace GrowingUp.EditorTools
         public static float Height(float x, float z)
         {
             float n = 0.24f * (Noise(x, z, 7f, 11.3f) - 0.45f) + 0.08f * (Noise(x, z, 2.4f, 3.1f) - 0.5f) + 0.025f * (Noise(x, z, 0.9f, 7.7f) - 0.5f);
-            return n * Freedom(new Vector3(x, 0f, z));
+            // under the river the ground drops 5 cm, so the riverbed and banks never flicker against it
+            float riverDip = Mathf.Abs(z - WorldBuilder.RiverZ) < WorldBuilder.RiverHalfWidth + 1.05f ? -0.05f : 0f;
+            return n * Freedom(new Vector3(x, 0f, z)) + riverDip;
         }
 
         static void Ground()
@@ -212,10 +217,145 @@ namespace GrowingUp.EditorTools
                     foreach (Transform o in group)
                     {
                         float h = Height(o.position.x, o.position.z);
+                        if (Mathf.Abs(o.position.z - WorldBuilder.RiverZ) < WorldBuilder.RiverHalfWidth + 1.05f) continue; // the river dip is not a mound
                         if (Mathf.Abs(h) < 0.001f) continue;
                         o.position += Vector3.up * h; moved++;
                     }
             Debug.Log("[EnvironmentLook] Ground: " + (nx - 1) * (nz - 1) * 2 + " triangles; " + moved + " forest objects set onto it.");
+        }
+
+        // ================================================================ backdrop: the forest goes on to the horizon
+        static Material Unlit(string name, string tex, Vector2 tiling, bool cutout, bool transparent, Color tint)
+        {
+            var m = Load(name, true);
+            m.shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (tex != null) { m.SetTexture("_BaseMap", T(tex)); m.SetTextureScale("_BaseMap", tiling); }
+            m.SetColor("_BaseColor", tint);
+            m.SetFloat("_AlphaClip", cutout ? 1f : 0f); m.SetFloat("_Cutoff", 0.5f);
+            m.SetFloat("_Surface", transparent ? 1f : 0f); m.SetFloat("_Blend", 0f);
+            m.SetFloat("_Cull", 0f);
+            BaseShaderGUI.SetMaterialKeywords(m);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        static void Backdrop()
+        {
+            var world = GameObject.Find("World");
+            if (world == null) return;
+            var old = world.transform.Find("Backdrop");
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            var root = new GameObject("Backdrop").transform; root.SetParent(world.transform, false);
+            Vector3 centre = new Vector3(0f, 0f, (Z0 + Z1) * 0.5f);
+
+            // far forest floor under everything beyond the play area
+            var far = Load("M_GroundFar", true);
+            Lit(far, "T_ForestFloor_Detail", "T_ForestFloor_Detail_N", 0.6f, 0.05f, new Vector2(150f, 150f), new Color(0.72f, 0.68f, 0.52f));
+            var plane = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            plane.name = "FarGround"; Object.DestroyImmediate(plane.GetComponent<Collider>());
+            plane.transform.SetParent(root, false);
+            plane.transform.position = centre + Vector3.down * 0.03f; plane.transform.localScale = new Vector3(30f, 1f, 30f);
+            plane.GetComponent<MeshRenderer>().sharedMaterial = far;
+
+            // two layers of distant tree line around the scene (fog softens them, the far one is hazier)
+            var nearM = Unlit("M_Backdrop_Near", "T_Backdrop_1", Vector2.one, true, false, Color.white);
+            var farM = Unlit("M_Backdrop_Far", "T_Backdrop_2", Vector2.one, true, false, Color.white);
+            Ring(root, "Treeline_Near", centre, 62f, 17f, 9, nearM);
+            Ring(root, "Treeline_Far", centre, 95f, 22f, 12, farM);
+
+            // a band of real trees just outside the play area hides where the ground ends
+            var rng = new System.Random(7);
+            float Rr(float a, float b) => a + (b - a) * (float)rng.NextDouble();
+            var band = new GameObject("TreeBand").transform; band.SetParent(root, false);
+            int n = 0;
+            for (float x = -40f; x <= 40f; x += 5.5f)
+                for (float z = Z0 - 14f; z <= Z1 + 14f; z += 5.5f)
+                {
+                    var p = new Vector3(x + Rr(-2f, 2f), 0f, z + Rr(-2f, 2f));
+                    if (p.x > X0 - 1f && p.x < X1 + 1f && p.z > Z0 - 1f && p.z < Z1 + 1f) continue; // inside: the real forest
+                    var t = WorldBuilder.Place(WorldBuilder.FF + "tree_1.prefab", band, p + Vector3.down * 0.03f, Rr(0, 360), Rr(0.35f, 0.6f), false);
+                    if (t != null) n++;
+                }
+            WorldBuilder.SetStatic(root.gameObject);
+            Debug.Log("[EnvironmentLook] Backdrop: far ground, 2 tree-line rings, " + n + " band trees.");
+        }
+
+        /// An open cylinder (seen from inside) with the tree-line texture repeated around it.
+        static void Ring(Transform parent, string name, Vector3 centre, float radius, float height, int repeats, Material m)
+        {
+            const int seg = 96;
+            var v = new Vector3[(seg + 1) * 2]; var uv = new Vector2[v.Length]; var tri = new int[seg * 6];
+            for (int i = 0; i <= seg; i++)
+            {
+                float a = i / (float)seg * Mathf.PI * 2f;
+                var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * radius;
+                v[i * 2] = d + Vector3.down * 0.5f; v[i * 2 + 1] = d + Vector3.up * height;
+                uv[i * 2] = new Vector2(i / (float)seg * repeats, 0f); uv[i * 2 + 1] = new Vector2(i / (float)seg * repeats, 1f);
+            }
+            for (int i = 0; i < seg; i++)
+            {
+                int a = i * 2;
+                tri[i * 6] = a; tri[i * 6 + 1] = a + 1; tri[i * 6 + 2] = a + 2;
+                tri[i * 6 + 3] = a + 2; tri[i * 6 + 4] = a + 1; tri[i * 6 + 5] = a + 3;
+            }
+            string path = "Assets/_Project/Meshes/" + name + ".asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (mesh == null) { mesh = new Mesh { name = name }; AssetDatabase.CreateAsset(mesh, path); }
+            mesh.Clear(); mesh.vertices = v; mesh.uv = uv; mesh.triangles = tri; mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            EditorUtility.SetDirty(mesh);
+            var g = new GameObject(name); g.transform.SetParent(parent, false); g.transform.position = centre;
+            g.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = m;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+        }
+
+        // ================================================================ fairy ring + berry bush
+        static void FairyRingAndBerries()
+        {
+            // the flat green clearing disc is only part of the child's magic, not the grown-up's forest
+            var disc = GameObject.Find("FairyRing_Clearing");
+            var dusk = Object.FindAnyObjectByType<AgeGate>(FindObjectsInactive.Include);
+            foreach (var g in Object.FindObjectsByType<AgeGate>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (g.name == "AdultDusk") dusk = g;
+            if (disc != null && dusk != null && System.Array.IndexOf(dusk.childOnly, disc) < 0)
+            {
+                var list = new System.Collections.Generic.List<GameObject>(dusk.childOnly) { disc };
+                dusk.childOnly = list.ToArray();
+                EditorUtility.SetDirty(dusk);
+            }
+
+            var bb = Object.FindAnyObjectByType<BerryBush>(FindObjectsInactive.Include);
+            if (bb == null) return;
+            MeshRenderer bush = null;
+            foreach (var r in bb.GetComponentsInChildren<MeshRenderer>(true)) if (r.name == "BerryBush") bush = r;
+            if (bush == null) return;
+            // no dark inner core showing through the leaves: draw only the leaf layer
+            var mats = bush.sharedMaterials;
+            if (mats.Length > 1) bush.sharedMaterials = new[] { mats[0] };
+            // every berry rests on the leaves, in its own direction from the middle of the bush
+            var mf = bush.GetComponent<MeshFilter>();
+            var tmp = bush.gameObject.AddComponent<MeshCollider>(); tmp.sharedMesh = mf.sharedMesh;
+            Physics.SyncTransforms();
+            int stuck = 0;
+            foreach (var b in bb.berries)
+            {
+                if (b == null) continue;
+                Vector3 p = b.transform.position;
+                Vector3 mid = bush.bounds.center; mid.y = Mathf.Lerp(bush.bounds.min.y, p.y, 0.7f);
+                Vector3 dir = (p - mid).normalized;
+                if (tmp.Raycast(new Ray(mid + dir * 3f, -dir), out RaycastHit hit, 3f)) { b.transform.position = hit.point + dir * bb.berryRadius * 0.6f; stuck++; }
+            }
+            Object.DestroyImmediate(tmp);
+            Debug.Log("[EnvironmentLook] Berry bush: core hidden, " + stuck + " berries on the leaves.");
+        }
+
+        // ================================================================ river bridge: guide outlines + calmer adult foam
+        static void BridgeGuide()
+        {
+            var rb = Object.FindAnyObjectByType<RiverBridge>(FindObjectsInactive.Include);
+            if (rb == null) return;
+            rb.guideMaterial = Unlit("M_BridgeGuide", null, Vector2.one, false, true, new Color(1f, 0.92f, 0.7f, 0.22f));
+            rb.foamChild = 0.035f; rb.foamAdult = 0.07f;
+            EditorUtility.SetDirty(rb);
         }
 
         /// The large-scale ground colour (one texture over the whole ground): worn soil along the path, mossy and

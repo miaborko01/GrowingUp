@@ -34,7 +34,9 @@ namespace GrowingUp
         public Collider[] bankWalls;
         public float riverZ = 13f, halfWidth = 0.92f;
         [Tooltip("Released log within this distance (m, sideways) of the crossing snaps into the bridge.")]
-        public float snapRadius = 1.2f;
+        public float snapRadius = 3f;
+        [Tooltip("Faint outlines on the river showing where the bridge logs go (adult only, until each is placed).")]
+        public Material guideMaterial;
         public AudioSource splashSound;
         public ParticleSystem splashFx;
         public UnityEvent onBridgeComplete;
@@ -47,6 +49,8 @@ namespace GrowingUp
         public bool Done => slots != null && Placed >= slots.Length;
 
         MaterialPropertyBlock _mpb;
+        GameObject[] _guides;
+        bool[] _wasHeld;
         float _waterY0, _lastBlend = -1f;
         float[] _soundBase;
         bool _grabOn = true;
@@ -55,6 +59,7 @@ namespace GrowingUp
         {
             _mpb = new MaterialPropertyBlock();
             if (water != null) _waterY0 = water.localPosition.y;
+            BuildGuides();
             if (riverSounds != null)
             {
                 _soundBase = new float[riverSounds.Length];
@@ -80,6 +85,24 @@ namespace GrowingUp
                 if (l != null && !l.Locked && l.IsHeld != (l.gameObject.layer == CarriedLayer))
                     l.gameObject.layer = l.IsHeld ? CarriedLayer : 0; // the log's own collider lives on the root
 
+            // logs never roll away or sink: when let go on land they rest right there (kinematic) until grabbed again
+            if (_wasHeld == null || _wasHeld.Length != logs.Length) _wasHeld = new bool[logs.Length];
+            for (int i = 0; i < logs.Length; i++)
+            {
+                var l = logs[i];
+                if (l == null || l.Locked) continue;
+                bool held = l.IsHeld;
+                if (!held && (_wasHeld[i] || !l.Body.isKinematic))
+                {
+                    Vector3 p = l.transform.position;
+                    bool overRiver = Mathf.Abs(p.z - riverZ) < halfWidth + 0.6f;
+                    if (!(adult && !Done && overRiver)) RestOnGround(l);
+                }
+                _wasHeld[i] = held;
+            }
+            if (_guides != null)
+                for (int i = 0; i < _guides.Length; i++) if (_guides[i] != null) _guides[i].SetActive(adult && i >= Placed);
+
             if (!adult || Done) return;
             foreach (var l in logs)
             {
@@ -88,6 +111,47 @@ namespace GrowingUp
                 Vector3 slot = slots[Placed].position;
                 bool overRiver = Mathf.Abs(p.z - riverZ) < halfWidth + 0.6f;
                 if (overRiver && Mathf.Abs(p.x - slot.x) < snapRadius && p.y < 0.9f) { Place(l); break; }
+            }
+        }
+
+        /// Puts a released log down on the ground where it is (upright yaw kept), resting and still.
+        void RestOnGround(GrabbableItem log)
+        {
+            var body = log.Body;
+            body.linearVelocity = Vector3.zero; body.angularVelocity = Vector3.zero;
+            body.isKinematic = true;
+            Vector3 p = log.transform.position;
+            float yaw = log.transform.eulerAngles.y;
+            var col = log.GetComponent<Collider>();
+            float half = col != null ? Mathf.Min(col.bounds.extents.y, 0.3f) : 0.1f;
+            float ground = 0f;
+            if (Physics.Raycast(p + Vector3.up * 2f, Vector3.down, out RaycastHit hit, 4f, ~0, QueryTriggerInteraction.Ignore)) ground = hit.point.y;
+            foreach (var h in Physics.RaycastAll(p + Vector3.up * 2f, Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore))
+                if (!h.collider.transform.IsChildOf(log.transform) && h.collider.name == "Ground") ground = h.point.y;
+            log.transform.SetPositionAndRotation(new Vector3(p.x, ground + half, p.z), Quaternion.Euler(0f, yaw, 0f));
+        }
+
+        /// A faint copy of the log's shape at every bridge slot: shows where the logs go.
+        void BuildGuides()
+        {
+            if (guideMaterial == null || slots == null || logs == null || logs.Length == 0 || logs[0] == null) return;
+            var mf = logs[0].GetComponentInChildren<MeshFilter>();
+            if (mf == null) return;
+            Transform root = logs[0].transform;
+            _guides = new GameObject[slots.Length];
+            for (int i = 0; i < slots.Length; i++)
+            {
+                var g = new GameObject("BridgeGuide_" + i);
+                g.transform.SetParent(slots[i], false);
+                g.transform.localPosition = root.InverseTransformPoint(mf.transform.position);
+                g.transform.localRotation = Quaternion.Inverse(root.rotation) * mf.transform.rotation;
+                g.transform.localScale = mf.transform.lossyScale;
+                g.AddComponent<MeshFilter>().sharedMesh = mf.sharedMesh;
+                var r = g.AddComponent<MeshRenderer>();
+                r.sharedMaterial = guideMaterial;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                g.SetActive(false);
+                _guides[i] = g;
             }
         }
 
