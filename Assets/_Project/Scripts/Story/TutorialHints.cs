@@ -12,7 +12,8 @@ namespace GrowingUp
     ///  - YELLOW = mandatory tasks (log, river, bush, berries; the adult's river and log). The adult's bush has
     ///    no guidance at all (no hint, no glow).
     /// A hint pops up (with the "Pop Up" sound) when the player comes close to its object or obstacle, only
-    /// once, and stays ~12 s; it goes as soon as the task is done or the player walks well away. Each hint
+    /// once, and stays ~12 s; it goes as soon as the task is done, the player walks right up to the card (or past
+    /// it), or walks well away. The log ("branch") hints only appear when the body touches the log. Each hint
     /// says exactly which Meta Quest controller button to use. A task's guiding
     /// glow (the rock at the log, the stepping stones, the adult's bridge logs) only lights up
     /// after its hint has appeared, and every glow goes out for good after the first interaction (grab,
@@ -65,7 +66,7 @@ namespace GrowingUp
                 text = "Play around! Pick the glowing dandelion and blow on it." + Ctl +
                        "<b><color=#FFFFFF>Pick:</color></b> reach it and HOLD the GRIP button (side of the controller, middle finger).\n" +
                        "<b><color=#FFFFFF>Blow:</color></b> keep holding and bring it close to your mouth." + CtlEnd },
-            new Guide { moment = Moment.Log, kind = Kind.Mandatory, zoneRadius = 1.8f,
+            new Guide { moment = Moment.Log, kind = Kind.Mandatory, zoneRadius = 0.08f, // only when touching the log
                 text = "The log is too high! Push the glowing rock next to it and climb over." + Ctl +
                        "<b><color=#FFFFFF>Move the rock:</color></b> reach it, HOLD the GRIP button and drag it against the log. Let go of GRIP to leave it there.\n" +
                        "<b><color=#FFFFFF>Climb:</color></b> press A (right controller) to jump onto the rock, then A again to jump over the log." + CtlEnd },
@@ -86,7 +87,7 @@ namespace GrowingUp
                 text = "Cross the river. Build a bridge with the logs on the bank." + Ctl +
                        "<b><color=#FFFFFF>Carry:</color></b> reach a log and HOLD the GRIP button.\n" +
                        "<b><color=#FFFFFF>Place:</color></b> hold it over the river at the crossing and let go of GRIP. Three logs make the bridge." + CtlEnd },
-            new Guide { moment = Moment.AdultLog, kind = Kind.Mandatory, zoneRadius = 2f,
+            new Guide { moment = Moment.AdultLog, kind = Kind.Mandatory, zoneRadius = 0.08f, // only when touching the log
                 text = "Step over the branch." + Ctl +
                        "<b><color=#FFFFFF>Jump:</color></b> walk up to it and press A (right controller)." + CtlEnd },
         };
@@ -108,6 +109,8 @@ namespace GrowingUp
         public float showSeconds = 12f;
         [Tooltip("A hint goes when the player walks this far (m) past its zone.")]
         public float walkAwayMargin = 3f;
+        [Tooltip("A hint goes when the eyes come this close (m at adult size, scaled with the body) to the card, or pass it.")]
+        public float reachDistance = 0.3f;
         [Tooltip("Seconds after the intro before the walking hint.")]
         public float walkHintDelay = 1.5f;
         [Tooltip("Walking is done once the body is this far (m) from the start.")]
@@ -117,13 +120,15 @@ namespace GrowingUp
         public string title = "HINT";
         public Color optionalColour = new Color(0.74f, 0.5f, 1f, 1f);
         public Color mandatoryColour = new Color(1f, 0.84f, 0.25f, 1f);
-        [Tooltip("Distance of the card from the eyes when it appears (m at adult size, scaled with the body).")]
-        public float cardDistance = 1f;
+        [Tooltip("Distance of the card from the eyes when it appears (world metres, the same for the child and the " +
+                 "adult, so the player has to actually walk up to it to reach it). Its size grows with the distance, so " +
+                 "it always looks the same size.")]
+        public float cardDistance = 1.5f;
         [Tooltip("How far to the right of the view direction the card appears (degrees), so it doesn't cover the task.")]
         public float sideAngle = 14f;
-        [Tooltip("Height of the card's centre relative to the eyes (m at adult size, scaled with the body).")]
+        [Tooltip("Height of the card's centre relative to the eyes (m per metre of card distance).")]
         public float heightOffset = -0.04f;
-        [Tooltip("Card width (m at adult size).")]
+        [Tooltip("Card width (m per metre of card distance).")]
         public float cardWidth = 0.5f;
         [Tooltip("Frame colour of messages that aren't hints (the final choice).")]
         public Color frameColour = new Color(1f, 0.82f, 0.45f, 0.95f);
@@ -231,7 +236,8 @@ namespace GrowingUp
                 _group.alpha = Mathf.Min(1f, _group.alpha + Time.deltaTime / Mathf.Max(0.01f, fadeInSeconds));
             if (_message != null)
             {
-                if (_messageUntil > 0f && Time.time > _messageUntil) ClearMessage();
+                // a timed message (the teddy hint) also goes when reached; the ending's choice stays until answered
+                if (_messageUntil > 0f && (Time.time > _messageUntil || CardReached())) ClearMessage();
                 return;
             }
 
@@ -244,10 +250,11 @@ namespace GrowingUp
 
             if (child) { StepOnStones(feet); LevelComplete(); }
 
-            // the card that is up: goes after showSeconds, when its task is done, or when the player walks away
+            // the card that is up: goes after showSeconds, when its task is done, when the player walks right up to
+            // it (or past it), or when the player walks away
             if (_shown && (_current != null || _warning))
             {
-                bool gone = Time.time - _shownAt > showSeconds || (!child && !adult);
+                bool gone = Time.time - _shownAt > showSeconds || (!child && !adult) || CardReached();
                 if (_current != null && !gone)
                     gone = Done(_current.moment, feet) || Distance(_current.moment, feet) > _current.zoneRadius + walkAwayMargin;
                 if (gone) { Hide(); _current = null; _warning = false; }
@@ -387,9 +394,9 @@ namespace GrowingUp
                         d = Mathf.Min(d, Flat(feet, dn.head.position));
                     }
                     break;
-                case Moment.Log:
+                case Moment.Log: // the gap between the body and the log (0 = touching it)
                     if (_log == null || feet.z > _log.logZ) break;
-                    d = Mathf.Max(0f, _log.logZ - _log.logRadius - feet.z);
+                    d = Mathf.Max(0f, _log.logZ - _log.logRadius - feet.z - BodyRadius());
                     break;
                 case Moment.River:
                     if (_river == null || feet.z > _river.riverZ) break;
@@ -412,9 +419,9 @@ namespace GrowingUp
                     if (_river == null || feet.z < _river.riverZ) break;
                     d = Mathf.Max(0f, feet.z - (_river.riverZ + _river.halfWidth));
                     break;
-                case Moment.AdultLog:
+                case Moment.AdultLog: // the gap between the body and the log (0 = touching it)
                     if (_log == null || feet.z < _log.logZ) break;
-                    d = Mathf.Max(0f, feet.z - (_log.logZ + _log.logRadius));
+                    d = Mathf.Max(0f, feet.z - (_log.logZ + _log.logRadius) - BodyRadius());
                     break;
             }
             return d;
@@ -428,6 +435,21 @@ namespace GrowingUp
         }
 
         static float Flat(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return Vector3.Distance(a, b); }
+
+        static float BodyRadius()
+        {
+            var age = AgeController.Instance;
+            return age != null && age.character != null ? age.character.Radius : 0f;
+        }
+
+        /// The eyes have come right up to the card (within reachDistance of its plane) or walked past it.
+        bool CardReached()
+        {
+            var age = AgeController.Instance;
+            if (_card == null || !_card.gameObject.activeSelf || age == null || age.Head == null) return false;
+            float scale = Mathf.Max(0.05f, age.Head.lossyScale.y);
+            return Vector3.Dot(_card.position - age.Head.position, _card.forward) < reachDistance * scale;
+        }
 
         // ------------------------------------------------------------------ the card
         /// A world-space canvas (1 unit = 1 mm at adult size): a coloured frame, a dark background, the title
@@ -524,18 +546,18 @@ namespace GrowingUp
         }
 
         /// Puts the card in front of the player (a little to the right, around eye height, facing them) and
-        /// leaves it there: it is fixed in the world, it never follows the head. Its size follows the body
-        /// scale, so the child and the adult see it at the same size.
+        /// leaves it there: it is fixed in the world, it never follows the head. It is cardDistance metres away
+        /// for both ages and sized with that distance, so it always looks the same size.
         void PlaceInFront()
         {
             var age = AgeController.Instance;
             Transform eye = age != null ? age.Head : null;
             if (_card == null || eye == null) return;
-            float scale = Mathf.Max(0.05f, eye.lossyScale.y);
+            float scale = Mathf.Max(0.05f, cardDistance); // 1 mm per unit at 1 m: same look at any distance
             Vector3 fwd = eye.forward; fwd.y = 0f;
             if (fwd.sqrMagnitude < 1e-4f) { fwd = eye.up; fwd.y = 0f; }
             fwd = Quaternion.Euler(0f, sideAngle, 0f) * fwd.normalized;
-            Vector3 pos = eye.position + fwd * (cardDistance * scale) + Vector3.up * (heightOffset * scale);
+            Vector3 pos = eye.position + fwd * cardDistance + Vector3.up * (heightOffset * scale);
             _card.SetPositionAndRotation(pos, Quaternion.LookRotation(fwd, Vector3.up)); // upright, faces the player
             _card.localScale = Vector3.one * (0.001f * scale);
         }

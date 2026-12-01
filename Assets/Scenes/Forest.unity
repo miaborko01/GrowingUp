@@ -331231,7 +331231,7 @@ MonoBehaviour:
       <size=72%><color=#D8D8D8><b><color=#FFFFFF>Move the rock:</color></b> reach it, HOLD the GRIP button and drag it against the log. Let go of GRIP to leave it there.
 
       <b><color=#FFFFFF>Climb:</color></b> press A (right controller) to jump onto the rock, then A again to jump over the log.</color></size>'
-    zoneRadius: 1.8
+    zoneRadius: 0.08
     enabled: 1
   - moment: 4
     kind: 1
@@ -331275,7 +331275,7 @@ MonoBehaviour:
     text: 'Step over the branch.
 
       <size=72%><color=#D8D8D8><b><color=#FFFFFF>Jump:</color></b> walk up to it and press A (right controller).</color></size>'
-    zoneRadius: 2
+    zoneRadius: 0.08
     enabled: 1
   warningTitle: CAREFUL!
   warningText: Be careful! It's fun, but it can be dangerous too!
@@ -331285,12 +331285,13 @@ MonoBehaviour:
   levelCompleteVolume: 1
   showSeconds: 12
   walkAwayMargin: 3
+  reachDistance: 0.3
   walkHintDelay: 1.5
   walkDoneDistance: 1
   title: HINT
   optionalColour: {r: 0.74, g: 0.5, b: 1, a: 1}
   mandatoryColour: {r: 1, g: 0.84, b: 0.25, a: 1}
-  cardDistance: 1
+  cardDistance: 1.5
   sideAngle: 14
   heightOffset: -0.04
   cardWidth: 0.5
