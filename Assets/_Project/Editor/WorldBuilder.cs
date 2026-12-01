@@ -42,8 +42,9 @@ namespace GrowingUp.EditorTools
         public const string FF = "Assets/Fantasy Forest Environment Free Sample/Meshes/Prefabs/";
         /// The environment's grass (Polytope Studio Lowpoly Environment, LOD group, URP vegetation shader).
         public const string Grass = "Assets/Polytope Studio/Lowpoly_Environments/Prefabs/Plants/PT_Grass_02.prefab";
-        /// Scale that gives PT_Grass_02 the height the old grass01 had at scale 1 (1.28 m / 0.68 m).
-        public const float GrassScale = 1.87f;
+        /// Scale of PT_Grass_02: the old grass01 height (1.28 m / 0.68 m = 1.87), made ~20% shorter for a more
+        /// natural meadow. Its material is M_Grass_Realistic (realistic texture T_Grass_Realistic, muted greens).
+        public const float GrassScale = 1.5f;
         public const string FFTex = "Assets/Fantasy Forest Environment Free Sample/Textures/";
 
         static float Meander(float z) => 0.9f * Mathf.Sin(z * 0.19f) + 0.6f * (Mathf.Sin(z * 0.08f + 1f) - Mathf.Sin(1f));
