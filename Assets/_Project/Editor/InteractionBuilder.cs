@@ -53,23 +53,7 @@ namespace GrowingUp.EditorTools
                 o.dandelion = ch.dandelion != null ? ch.dandelion : ch.GetComponentInParent<Dandelion>();
                 n++;
             }
-            // the adult's bush: the leaves closest to each invisible handle glow yellow once the hint has appeared
-            foreach (var bp in Object.FindObjectsByType<BranchPull>(FindObjectsInactive.Include))
-            {
-                if (bp.attach == null) continue;
-                var leaves = new System.Collections.Generic.List<MeshRenderer>();
-                foreach (var r in bp.attach.parent.GetComponentsInChildren<MeshRenderer>())
-                    if (r.name.StartsWith("Leaves")) leaves.Add(r);
-                Vector3 hp = bp.attach.position;
-                leaves.Sort((a, b) => Vector3.Distance(a.bounds.ClosestPoint(hp), hp).CompareTo(Vector3.Distance(b.bounds.ClosestPoint(hp), hp)));
-                if (leaves.Count > 3) leaves.RemoveRange(3, leaves.Count - 3);
-                var o = bp.gameObject.AddComponent<InteractOutline>();
-                o.style = InteractOutline.Style.Tint; // a border would paint the see-through leaves solid
-                o.outlineMaterial = mat; o.colour = InteractOutline.MandatoryYellow; o.waitForReveal = true;
-                o.forAge = InteractOutline.Who.Adult; o.onlyDuringStep = true; o.step = StoryStep.AdultReturn;
-                o.targets = leaves.ToArray();
-                n++;
-            }
+            // the adult's bush: no outline, no glow (no guidance at all)
             foreach (var rb in Object.FindObjectsByType<RiverBridge>(FindObjectsInactive.Include))
                 if (rb.logs != null)
                     foreach (var log in rb.logs)
@@ -391,7 +375,7 @@ namespace GrowingUp.EditorTools
             for (int i = 0; i < 40; i++)
             {
                 var p = WorldBuilder.OnPath(R(WorldBuilder.DandelionZ0, WorldBuilder.DandelionZ1), -R(0.6f, 3.2f));
-                WorldBuilder.Place(WorldBuilder.FF + "grass01.prefab", root, p, R(0, 360), R(0.25f, 0.4f), false);
+                WorldBuilder.Place(WorldBuilder.Grass, root, p, R(0, 360), R(0.25f, 0.4f) * WorldBuilder.GrassScale, false);
             }
             EditorSceneManager.MarkSceneDirty(root.gameObject.scene);
         }
@@ -601,10 +585,12 @@ namespace GrowingUp.EditorTools
                 // no visible branch: the adult grabs the bush itself (its leaves around this handle glow after the hint)
                 var grabCol = br.AddComponent<CapsuleCollider>(); grabCol.direction = 2; grabCol.radius = 0.05f; grabCol.height = 0.7f;
                 var item = MakeGrabbable(br, 1f, false, 0.28f);
-                // grab anywhere on the glowing leaves of this half (above the child's head, so the crawl is unaffected)
-                var vol = new GameObject("GrabVolume (leaves)"); vol.transform.SetParent(br.transform, false);
-                vol.transform.SetPositionAndRotation(root.TransformPoint(new Vector3(side * 0.47f, 1.22f, len + 0.3f)), root.rotation);
-                var vb = vol.AddComponent<BoxCollider>(); vb.isTrigger = true; vb.size = new Vector3(0.88f, 0.95f, 1f);
+                // grab this half ANYWHERE: a trigger over the whole half, from the middle of the path to its outer
+                // side, along the whole tunnel and a bit out of both ends (above the child's head, so the crawl is
+                // unaffected; the locomotion capsule ignores triggers)
+                var vol = new GameObject("GrabVolume (whole half)"); vol.transform.SetParent(br.transform, false);
+                vol.transform.SetPositionAndRotation(root.TransformPoint(new Vector3(side * 0.615f, 1.35f, (len + 0.5f) * 0.5f)), root.rotation);
+                var vb = vol.AddComponent<BoxCollider>(); vb.isTrigger = true; vb.size = new Vector3(1.17f, 1.2f, len + 1.1f);
                 var so = new SerializedObject(item.GetComponent<Grabbable>());
                 so.FindProperty("_throwWhenUnselected").boolValue = false;
                 so.ApplyModifiedPropertiesWithoutUndo();

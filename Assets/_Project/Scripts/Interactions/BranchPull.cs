@@ -3,8 +3,8 @@ using UnityEngine;
 namespace GrowingUp
 {
     /// <summary>
-    /// An invisible handle in the leaves of the bush tunnel the ADULT grabs (Meta Grab Interaction) and
-    /// pulls sideways to bend that half of the bush aside (the leaves around it glow yellow after the hint). The further it is pulled away from the path, the more the half
+    /// An invisible handle of one half of the bush tunnel: the ADULT grabs that half anywhere (Meta Grab
+    /// Interaction, a grab volume over the whole half) and pulls sideways to bend it aside. No glow, no hint. The further it is pulled away from the path, the more the half
     /// opens (BushTunnel.SetOpen). When let go, the branch handle settles back onto the (now bent) bush.
     /// The child can't grab it (they simply crawl through).
     /// </summary>
@@ -17,7 +17,7 @@ namespace GrowingUp
         [Tooltip("Point on the bush half where the branch handle rests (moves with the half).")]
         public Transform attach;
         [Tooltip("Metres the hand has to pull sideways (away from the path) to open this half fully.")]
-        public float fullPull = 0.55f;
+        public float fullPull = 0.3f;
 
         GrabbableItem _item;
         Vector3 _grabStart;
@@ -40,7 +40,7 @@ namespace GrowingUp
             bool held = _item.IsHeld;
             if (held)
             {
-                if (!_wasHeld) { _grabStart = attach != null ? attach.position : transform.position; if (tunnel != null) tunnel.Touched(); }
+                if (!_wasHeld) _grabStart = attach != null ? attach.position : transform.position;
                 float sideways = (transform.position.x - _grabStart.x) * side;     // away from the path
                 float back = Mathf.Abs(transform.position.z - _grabStart.z) * 0.3f; // pulling back counts a little
                 float k = Mathf.Clamp01((sideways + back) / fullPull);

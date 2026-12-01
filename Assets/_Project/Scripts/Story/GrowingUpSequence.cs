@@ -10,7 +10,8 @@ namespace GrowingUp
     ///     voice echoes ("Go have fun, sweetheart, don't be late!") over children giggling and the shimmer:
     ///     the three overlap into one wave of nostalgia.
     ///  3. The sun sets (world time of day, not the player's perception).
-    ///  4. Inner monologue: "Oh... just as tasty as I remember." The player turns around (towards the
+    ///  4. Waking up: two blinks (eyelids on the ScreenOverlay), the first slow, the second quicker.
+    ///  5. Inner monologue: "Oh... just as tasty as I remember." The player turns around (towards the
     ///     house, where the sun is going down): "Oh, it's getting late. I should go home." "It's been so
     ///     long. I wonder if the old house is still there." -> AdultReturn.
     ///
@@ -25,6 +26,14 @@ namespace GrowingUp
         public float growDuration = 7f;
         [Tooltip("Max seconds to wait for the player to turn around before the second line.")]
         public float turnTimeout = 10f;
+
+        [Header("Blinks at the end (waking up)")]
+        [Tooltip("First blink: seconds to close, stay shut, open (slow).")]
+        public Vector3 slowBlink = new Vector3(0.45f, 0.2f, 0.65f);
+        [Tooltip("Pause between the two blinks.")]
+        public float blinkGap = 0.4f;
+        [Tooltip("Second blink: seconds to close, stay shut, open (quicker).")]
+        public Vector3 quickBlink = new Vector3(0.12f, 0.05f, 0.2f);
 
         [Header("Light effects (part of the player)")]
         public ParticleSystem lightWaves;
@@ -80,7 +89,7 @@ namespace GrowingUp
                 StopAllCoroutines();
                 _started = _done = false;
                 ApplySun(0f);
-                if (ScreenOverlay.Instance != null) ScreenOverlay.Instance.Set(Color.clear);
+                if (ScreenOverlay.Instance != null) { ScreenOverlay.Instance.Set(Color.clear); ScreenOverlay.Instance.SetLids(0f); }
             }
         }
 
@@ -96,6 +105,12 @@ namespace GrowingUp
             float wait = growDuration + 0.8f - 4.6f; // Voices() takes ~4.6 s
             if (wait > 0f) yield return new WaitForSeconds(wait);
             while (age != null && age.IsTransitioning) yield return null;
+
+            // waking up: a slow blink, then a quicker one
+            yield return Blink(slowBlink);
+            yield return new WaitForSeconds(blinkGap);
+            yield return Blink(quickBlink);
+            yield return new WaitForSeconds(0.3f);
 
             Say(tastyLine, 3.6f);
             yield return new WaitForSeconds(4.0f);
@@ -113,6 +128,18 @@ namespace GrowingUp
             yield return new WaitForSeconds(4.6f);
             _done = true;
             if (StoryManager.Instance != null) StoryManager.Instance.Complete(StoryStep.GrowingUp);
+        }
+
+        /// One blink: the eyelids close (x s), stay shut (y s) and open again (z s).
+        IEnumerator Blink(Vector3 b)
+        {
+            var overlay = ScreenOverlay.Instance;
+            if (overlay == null) yield break;
+            for (float t = 0f; t < b.x; t += Time.deltaTime) { overlay.SetLids(Mathf.SmoothStep(0f, 1f, t / b.x)); yield return null; }
+            overlay.SetLids(1f);
+            if (b.y > 0f) yield return new WaitForSeconds(b.y);
+            for (float t = 0f; t < b.z; t += Time.deltaTime) { overlay.SetLids(Mathf.SmoothStep(1f, 0f, t / b.z)); yield return null; }
+            overlay.SetLids(0f);
         }
 
         static void Say(string line, float secs) { if (Subtitles.Instance != null) Subtitles.Instance.Show(line, secs); }
@@ -250,7 +277,7 @@ namespace GrowingUp
             if (sun != null) { sun.transform.rotation = SunsetRotation(); sun.color = sunsetColour; sun.intensity = sunsetIntensity; }
             RenderSettings.ambientIntensity = sunsetAmbient;
             DynamicGI.UpdateEnvironment();
-            if (ScreenOverlay.Instance != null) ScreenOverlay.Instance.Set(Color.clear);
+            if (ScreenOverlay.Instance != null) { ScreenOverlay.Instance.Set(Color.clear); ScreenOverlay.Instance.SetLids(0f); }
             if (sparkles != null) sparkles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             if (laughter != null) laughter.Stop();
         }

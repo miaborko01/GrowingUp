@@ -40,6 +40,10 @@ namespace GrowingUp.EditorTools
         const string MeshDir = "Assets/_Project/Meshes";
         public const string Nature = "Assets/SimpleNaturePack/Prefabs/";
         public const string FF = "Assets/Fantasy Forest Environment Free Sample/Meshes/Prefabs/";
+        /// The environment's grass (Polytope Studio Lowpoly Environment, LOD group, URP vegetation shader).
+        public const string Grass = "Assets/Polytope Studio/Lowpoly_Environments/Prefabs/Plants/PT_Grass_02.prefab";
+        /// Scale that gives PT_Grass_02 the height the old grass01 had at scale 1 (1.28 m / 0.68 m).
+        public const float GrassScale = 1.87f;
         public const string FFTex = "Assets/Fantasy Forest Environment Free Sample/Textures/";
 
         static float Meander(float z) => 0.9f * Mathf.Sin(z * 0.19f) + 0.6f * (Mathf.Sin(z * 0.08f + 1f) - Mathf.Sin(1f));
@@ -579,7 +583,7 @@ namespace GrowingUp.EditorTools
                 var p = new Vector3(PathX(Mathf.Min(z, PathEndZ)) + side * off, 0f, z + R(-0.2f, 0.2f));
                 if (InHouseArea(p, 0f) || InRiver(p, 0.25f) || DistToPath(p) < 0.6f || InStation(p, -0.3f)) continue;
                 float roll = R();
-                if (roll < 0.68f) Place(FF + "grass01.prefab", g[3], p, R(0, 360), R(0.5f, 0.95f), false);
+                if (roll < 0.68f) Place(Grass, g[3], p, R(0, 360), R(0.5f, 0.95f) * GrassScale, false);
                 else if (roll < 0.80f) Place(Nature + "Flowers_01.prefab", g[3], p, R(0, 360), R(1.2f, 2.2f), false);
                 else if (roll < 0.90f) Place(Nature + "Flowers_02.prefab", g[3], p, R(0, 360), R(1.2f, 2.0f), false);
                 else

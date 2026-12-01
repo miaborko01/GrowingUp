@@ -12,6 +12,10 @@ Source and license: TODO - add where it was downloaded from and its license.
 Berry model (Assets/berry.glb)
 Source and license: TODO - add where it was downloaded from and its license.
 
+Grass (Assets/Polytope Studio/Lowpoly_Environments: PT_Grass_02 prefab, mesh, material, texture, vegetation shader)
+From Polytope Studio "Lowpoly Environment" (free sample, imported from "grass .unitypackage"; the demo scripts in the
+package were not imported). Source and license: TODO - check the Asset Store page / license.
+
 Mushroom models (Assets/mushrooms.glb)
 Source and license: TODO - add where it was downloaded from and its license.
 

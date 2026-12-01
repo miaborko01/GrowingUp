@@ -9,12 +9,13 @@ namespace GrowingUp
     /// <summary>
     /// Interaction guidance: colour-coded contextual hints, guiding glows and audio feedback.
     ///  - PURPLE = optional, playful (mushrooms, the dandelion): "Play around!"
-    ///  - YELLOW = mandatory tasks (log, river, bush, berries; the adult's bush, river and log).
+    ///  - YELLOW = mandatory tasks (log, river, bush, berries; the adult's river and log). The adult's bush has
+    ///    no guidance at all (no hint, no glow).
     /// A hint pops up (with the "Pop Up" sound) when the player comes close to its object or obstacle, only
     /// once, and stays ~6 s; it goes as soon as the task is done or the player walks away. A task's guiding
-    /// glow (the rock at the log, the stepping stones, the leaves of the adult's bush, the adult's bridge logs) only lights up
+    /// glow (the rock at the log, the stepping stones, the adult's bridge logs) only lights up
     /// after its hint has appeared, and every glow goes out for good after the first interaction (grab,
-    /// touch, step on it). After the adult's bush hint the bush also bounces open and shut a little. The "Level Complete" sound plays once when the CHILD finishes a mandatory task
+    /// touch, step on it). The "Level Complete" sound plays once when the CHILD finishes a mandatory task
     /// (log, river, bush) - never for the adult. Falling into the river shows a warning.
     /// The child's words are playful and curious; the adult's are short and neutral.
     ///
@@ -61,7 +62,8 @@ namespace GrowingUp
             new Guide { moment = Moment.Berries, kind = Kind.Mandatory, zoneRadius = 1.6f,
                 text = "Taste a magic berry!" + Ctl + "Grab one and bring it to your mouth." + CtlEnd },
             // adult: short, neutral, task-oriented
-            new Guide { moment = Moment.AdultBush, kind = Kind.Mandatory, zoneRadius = 2.2f, text = "Pass through the bush." },
+            // the adult's bush: no guidance at all (enabled = false)
+            new Guide { moment = Moment.AdultBush, kind = Kind.Mandatory, zoneRadius = 2.2f, text = "Pass through the bush.", enabled = false },
             new Guide { moment = Moment.AdultRiver, kind = Kind.Mandatory, zoneRadius = 2f, text = "Cross the river." },
             new Guide { moment = Moment.AdultLog, kind = Kind.Mandatory, zoneRadius = 2f, text = "Step over the branch." },
         };
@@ -116,7 +118,7 @@ namespace GrowingUp
         BushTunnel _bush;
         BerryBush _berries;
         readonly List<Transform> _stones = new List<Transform>();
-        readonly List<GameObject> _adultBushGlow = new List<GameObject>(), _adultLogGlow = new List<GameObject>();
+        readonly List<GameObject> _adultLogGlow = new List<GameObject>();
 
         // ------------------------------------------------------------------ state
         RectTransform _card;
@@ -155,7 +157,6 @@ namespace GrowingUp
             foreach (var o in FindObjectsByType<InteractOutline>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 if (o.name.StartsWith("SteppingStone")) _stones.Add(o.transform);
-                if (o.GetComponent<BranchPull>() != null) _adultBushGlow.Add(o.gameObject);
                 if (_bridge != null && _bridge.logs != null && System.Array.IndexOf(_bridge.logs, o.GetComponent<GrabbableItem>()) >= 0) _adultLogGlow.Add(o.gameObject);
             }
             if (_river != null) _river.Fell += OnFell;
@@ -276,10 +277,6 @@ namespace GrowingUp
                     if (_log != null && _log.rocks != null) foreach (var r in _log.rocks) if (r != null) RevealOn(r.gameObject);
                     break;
                 case Moment.River: foreach (var s in _stones) RevealOn(s.gameObject); break;
-                case Moment.AdultBush:
-                    foreach (var g in _adultBushGlow) RevealOn(g);
-                    if (_bush != null) _bush.Beckon();
-                    break;
                 case Moment.AdultRiver: foreach (var g in _adultLogGlow) RevealOn(g); break;
             }
         }
