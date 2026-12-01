@@ -10,7 +10,8 @@ namespace GrowingUp
     /// itself anywhere on each half (an invisible BranchPull handle with a grab volume over the whole half)
     /// and pulls it aside. No guidance: no hint, no glow, no movement - the adult just does it.
     /// Each pull bends that half of the bush outwards; once both halves are open enough the blocker is
-    /// removed and the adult can walk through.
+    /// removed and the side walls move outwards (the narrow child-sized slot becomes a passage as wide as
+    /// the parted bush), so the adult can walk through.
     /// </summary>
     public class BushTunnel : MonoBehaviour, IStoryStation
     {
@@ -26,6 +27,11 @@ namespace GrowingUp
         public Transform rightHalf;
         [Tooltip("Collider that stops the adult body (the low leafy ceiling).")]
         public Collider adultBlocker;
+        [Tooltip("Invisible side walls along the tunnel (world-aligned boxes). Once the bush is parted they move " +
+                 "outwards so the passage is openHalfWidth on each side of the path.")]
+        public BoxCollider leftWall, rightWall;
+        [Tooltip("Half width (m) of the passage once the adult has parted the bush (adult body radius is 0.22 m).")]
+        public float openHalfWidth = 0.55f;
         [Tooltip("How far each half bends outwards (degrees, around its outer bottom edge).")]
         public float pushAngle = 32f;
         [Tooltip("Both halves must be at least this open (0..1) for the adult to fit through.")]
@@ -83,8 +89,31 @@ namespace GrowingUp
             {
                 Opened = true;
                 if (adultBlocker != null) adultBlocker.enabled = false;
+                WidenPassage();
                 onBranchesPushed?.Invoke();
             }
+        }
+
+        /// Moves each wall's inner face out to pathX -/+ openHalfWidth (its outer edge stays where it is).
+        void WidenPassage()
+        {
+            MoveInnerFace(leftWall, pathX - openHalfWidth, -1);
+            MoveInnerFace(rightWall, pathX + openHalfWidth, 1);
+        }
+
+        static void MoveInnerFace(BoxCollider wall, float innerX, int side)
+        {
+            if (wall == null) return;
+            float sx = wall.transform.lossyScale.x;
+            Vector3 c = wall.transform.TransformPoint(wall.center);
+            float half = wall.size.x * sx * 0.5f;
+            float outer = c.x + side * half;                  // left wall: outer = min x; right wall: outer = max x
+            float width = (innerX - outer) * -side;
+            if (width <= 0.01f) { wall.enabled = false; return; }
+            Vector3 size = wall.size; size.x = width / sx;
+            Vector3 newCentre = new Vector3((outer + innerX) * 0.5f, c.y, c.z);
+            wall.size = size;
+            wall.center = wall.transform.InverseTransformPoint(newCentre);
         }
 
         /// Each half: bent outwards by how far it was pulled.

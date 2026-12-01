@@ -281325,6 +281325,9 @@ MonoBehaviour:
   leftHalf: {fileID: 1875248297}
   rightHalf: {fileID: 702540297}
   adultBlocker: {fileID: 1719130058}
+  leftWall: {fileID: 549793675}
+  rightWall: {fileID: 1749217342}
+  openHalfWidth: 0.55
   pushAngle: 32
   openThreshold: 0.65
   rustleSound: {fileID: 42103900}

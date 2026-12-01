@@ -552,13 +552,14 @@ namespace GrowingUp.EditorTools
 
             // colliders: side walls (whole world width), and the low leafy ceiling that stops the ADULT
             var cols = new GameObject("Colliders").transform; cols.SetParent(root, false);
-            void Box(string n, Vector3 c, Vector3 size)
+            BoxCollider Box(string n, Vector3 c, Vector3 size)
             {
                 var g = new GameObject(n); g.transform.SetParent(cols, false); g.transform.position = c;
-                g.AddComponent<BoxCollider>().size = size;
+                var b = g.AddComponent<BoxCollider>(); b.size = size;
+                return b;
             }
-            Box("Wall_Left", new Vector3((-24.5f + px - halfW) * 0.5f, 1.25f, z0 + len * 0.5f), new Vector3(Mathf.Abs(px - halfW + 24.5f), 2.5f, len));
-            Box("Wall_Right", new Vector3((24.5f + px + halfW) * 0.5f, 1.25f, z0 + len * 0.5f), new Vector3(Mathf.Abs(24.5f - px - halfW), 2.5f, len));
+            var wallL = Box("Wall_Left", new Vector3((-24.5f + px - halfW) * 0.5f, 1.25f, z0 + len * 0.5f), new Vector3(Mathf.Abs(px - halfW + 24.5f), 2.5f, len));
+            var wallR = Box("Wall_Right", new Vector3((24.5f + px + halfW) * 0.5f, 1.25f, z0 + len * 0.5f), new Vector3(Mathf.Abs(24.5f - px - halfW), 2.5f, len));
             var blocker = new GameObject("AdultBlocker (leafy ceiling)"); blocker.transform.SetParent(cols, false);
             blocker.transform.position = new Vector3(px, ceil + 1.1f, z0 + len * 0.5f);
             var bc = blocker.AddComponent<BoxCollider>(); bc.size = new Vector3(halfW * 2f + 0.02f, 2.2f, len);
@@ -566,6 +567,7 @@ namespace GrowingUp.EditorTools
             var bt = root.gameObject.AddComponent<BushTunnel>();
             bt.entranceZ = z0; bt.exitZ = z1; bt.pathX = px;
             bt.leftHalf = left; bt.rightHalf = right; bt.adultBlocker = bc;
+            bt.leftWall = wallL; bt.rightWall = wallR;
             bt.rustleSound = Sfx(root, "SFX_BranchesRustle", ProceduralAudio.Kind.Rustle, 0.9f, new Vector3(0f, 0.8f, len * 0.5f), 10f);
 
             // child: the tunnel entrance glows so the way through is clear
