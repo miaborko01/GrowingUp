@@ -60,20 +60,20 @@ namespace GrowingUp
                        "<b><color=#FFFFFF>Walk:</color></b> push the LEFT thumbstick.\n" +
                        "<b><color=#FFFFFF>Turn:</color></b> push the RIGHT thumbstick left or right." + CtlEnd },
             new Guide { moment = Moment.Mushrooms, kind = Kind.Optional, zoneRadius = 1.2f,
-                text = "Play around! The glowing mushroom wants to be touched." + Ctl +
+                text = "Play around with your surroundings!" + Ctl +
                        "<b><color=#FFFFFF>Touch:</color></b> reach out and tap it with your hand (or just walk into it)." + CtlEnd },
             new Guide { moment = Moment.Dandelion, kind = Kind.Optional, zoneRadius = 1.5f,
-                text = "Play around! Pick the glowing dandelion and blow on it." + Ctl +
+                text = "Play around! Pick the dandelion and blow on it." + Ctl +
                        "<b><color=#FFFFFF>Pick:</color></b> reach it and HOLD the GRIP button (side of the controller, middle finger).\n" +
                        "<b><color=#FFFFFF>Blow:</color></b> keep holding and bring it close to your mouth." + CtlEnd },
             new Guide { moment = Moment.Log, kind = Kind.Mandatory, zoneRadius = 0.08f, // only when touching the log
                 text = "The log is too high! Push the glowing rock next to it and climb over." + Ctl +
                        "<b><color=#FFFFFF>Move the rock:</color></b> reach it, HOLD the GRIP button and drag it against the log. Let go of GRIP to leave it there.\n" +
                        "<b><color=#FFFFFF>Climb:</color></b> press A (right controller) to jump onto the rock, then A again to jump over the log." + CtlEnd },
-            new Guide { moment = Moment.River, kind = Kind.Mandatory, zoneRadius = 1.6f,
+            new Guide { moment = Moment.River, kind = Kind.Mandatory, zoneRadius = 2.2f,
                 text = "Let's hop across the glowing stones! Find them a bit to the right." + Ctl +
                        "<b><color=#FFFFFF>Jump:</color></b> walk with the LEFT thumbstick and press A (right controller) to hop from stone to stone." + CtlEnd },
-            new Guide { moment = Moment.Bush, kind = Kind.Mandatory, zoneRadius = 2f,
+            new Guide { moment = Moment.Bush, kind = Kind.Mandatory, zoneRadius = 3f,
                 text = "What's hiding in there? Let's crawl through the tunnel!" + Ctl +
                        "<b><color=#FFFFFF>Crawl:</color></b> keep pushing the LEFT thumbstick forward until you are out the other side." + CtlEnd },
             new Guide { moment = Moment.Berries, kind = Kind.Mandatory, zoneRadius = 1.6f,
@@ -109,8 +109,14 @@ namespace GrowingUp
         public float showSeconds = 12f;
         [Tooltip("A hint goes when the player walks this far (m) past its zone.")]
         public float walkAwayMargin = 3f;
-        [Tooltip("A hint goes when the eyes come this close (m at adult size, scaled with the body) to the card, or pass it.")]
-        public float reachDistance = 0.3f;
+        [Tooltip("Seconds a hint is guaranteed to stay readable: until then the card keeps keepDistance ahead of the " +
+                 "player if they walk towards it.")]
+        public float minReadSeconds = 3f;
+        [Tooltip("During minReadSeconds the card never comes closer than this (world m).")]
+        public float keepDistance = 1.3f;
+        [Tooltip("After that the card stays fixed and goes once the eyes are this close to it (world m) - before the " +
+                 "player reaches it, so they never walk into it.")]
+        public float reachDistance = 1.0f;
         [Tooltip("Seconds after the intro before the walking hint.")]
         public float walkHintDelay = 1.5f;
         [Tooltip("Walking is done once the body is this far (m) from the start.")]
@@ -121,9 +127,8 @@ namespace GrowingUp
         public Color optionalColour = new Color(0.74f, 0.5f, 1f, 1f);
         public Color mandatoryColour = new Color(1f, 0.84f, 0.25f, 1f);
         [Tooltip("Distance of the card from the eyes when it appears (world metres, the same for the child and the " +
-                 "adult, so the player has to actually walk up to it to reach it). Its size grows with the distance, so " +
-                 "it always looks the same size.")]
-        public float cardDistance = 1.5f;
+                 "adult). Its size grows with the distance, so it always looks the same size.")]
+        public float cardDistance = 2.5f;
         [Tooltip("How far to the right of the view direction the card appears (degrees), so it doesn't cover the task.")]
         public float sideAngle = 14f;
         [Tooltip("Height of the card's centre relative to the eyes (m per metre of card distance).")]
@@ -442,13 +447,23 @@ namespace GrowingUp
             return age != null && age.character != null ? age.character.Radius : 0f;
         }
 
-        /// The eyes have come right up to the card (within reachDistance of its plane) or walked past it.
-        bool CardReached()
+        /// How far ahead of the eyes the card is (along its facing; negative = walked past it).
+        float CardAhead()
         {
             var age = AgeController.Instance;
-            if (_card == null || !_card.gameObject.activeSelf || age == null || age.Head == null) return false;
-            float scale = Mathf.Max(0.05f, age.Head.lossyScale.y);
-            return Vector3.Dot(_card.position - age.Head.position, _card.forward) < reachDistance * scale;
+            if (_card == null || !_card.gameObject.activeSelf || age == null || age.Head == null) return float.MaxValue;
+            return Vector3.Dot(_card.position - age.Head.position, _card.forward);
+        }
+
+        /// The player has come close to the card (after it had time to be read): it goes before they reach it.
+        bool CardReached() => Time.time - _shownAt >= minReadSeconds && CardAhead() < reachDistance;
+
+        void LateUpdate()
+        {
+            // while the hint is new, the card backs away from a player walking towards it, so it can be read
+            if (_card == null || !_card.gameObject.activeSelf || Time.time - _shownAt >= minReadSeconds) return;
+            float ahead = CardAhead();
+            if (ahead < keepDistance) _card.position += _card.forward * (keepDistance - ahead);
         }
 
         // ------------------------------------------------------------------ the card
