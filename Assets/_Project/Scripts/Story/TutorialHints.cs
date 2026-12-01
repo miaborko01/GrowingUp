@@ -67,11 +67,11 @@ namespace GrowingUp
                        "<b><color=#FFFFFF>Pick:</color></b> reach it and HOLD the GRIP button (side of the controller, middle finger).\n" +
                        "<b><color=#FFFFFF>Blow:</color></b> keep holding and bring it close to your mouth." + CtlEnd },
             new Guide { moment = Moment.Log, kind = Kind.Mandatory, zoneRadius = 0.08f, // only when touching the log
-                text = "The log is too high! Push the glowing rock next to it and climb over." + Ctl +
+                text = "The log is too high! Push the rock next to it and climb over." + Ctl +
                        "<b><color=#FFFFFF>Move the rock:</color></b> reach it, HOLD the GRIP button and drag it against the log. Let go of GRIP to leave it there.\n" +
                        "<b><color=#FFFFFF>Climb:</color></b> press A (right controller) to jump onto the rock, then A again to jump over the log." + CtlEnd },
             new Guide { moment = Moment.River, kind = Kind.Mandatory, zoneRadius = 2.2f,
-                text = "Let's hop across the glowing stones! Find them a bit to the right." + Ctl +
+                text = "Let's hop across the stones! Find them a bit to the right." + Ctl +
                        "<b><color=#FFFFFF>Jump:</color></b> walk with the LEFT thumbstick and press A (right controller) to hop from stone to stone." + CtlEnd },
             new Guide { moment = Moment.Bush, kind = Kind.Mandatory, zoneRadius = 3f,
                 text = "What's hiding in there? Let's crawl through the tunnel!" + Ctl +
@@ -79,7 +79,7 @@ namespace GrowingUp
                        "<b><color=#FFFFFF>Crawl:</color></b> then push the LEFT thumbstick forward until you are out the other side." + CtlEnd },
             new Guide { moment = Moment.Berries, kind = Kind.Mandatory, zoneRadius = 1.6f,
                 text = "Taste a magic berry!" + Ctl +
-                       "<b><color=#FFFFFF>Pick:</color></b> reach a glowing berry and HOLD the GRIP button.\n" +
+                       "<b><color=#FFFFFF>Pick:</color></b> reach a berry and HOLD the GRIP button.\n" +
                        "<b><color=#FFFFFF>Eat:</color></b> keep holding and bring it to your mouth." + CtlEnd },
             // adult: short, neutral, task-oriented
             // the adult's bush: no guidance at all (enabled = false)
@@ -162,6 +162,7 @@ namespace GrowingUp
         AudioSource _pop, _complete;
         Guide _current;
         string _messageTitle, _message;
+        bool _anchored; // a message pinned at a point in the world (the ending's choice over the teddy)
         float _shownAt, _messageUntil, _walkReadyAt = -1f, _lastWarning = -99f;
         bool _shown, _warning, _logDone, _riverDone, _bushDone;
 
@@ -224,8 +225,29 @@ namespace GrowingUp
             if (popSound) Pop();
         }
 
+        /// Shows a message on the card pinned just above a point in the world (the teddy), facing the player and
+        /// sized for its distance; it stays exactly there until ClearMessage() (works while the world is frozen).
+        public void ShowMessageAt(string cardTitle, string text, Vector3 worldPoint, Color? accent = null)
+        {
+            _messageTitle = cardTitle; _message = text; _messageUntil = 0f;
+            _current = null; _warning = false;
+            if (_card == null) return;
+            Open(cardTitle, text, accent ?? frameColour);
+            var age = AgeController.Instance;
+            if (age == null || age.Head == null) return;
+            _anchored = true;
+            Vector3 eye = age.Head.position;
+            Vector3 face = worldPoint - eye; face.y = 0f;
+            if (face.sqrMagnitude < 1e-4f) face = age.Head.forward;
+            float dist = Mathf.Max(0.3f, Vector3.Distance(eye, worldPoint));
+            _card.SetPositionAndRotation(worldPoint, Quaternion.LookRotation(face.normalized, Vector3.up));
+            _card.localScale = Vector3.one * (0.001f * dist);
+            _group.alpha = 1f;
+        }
+
         public void ClearMessage()
         {
+            _anchored = false;
             if (_message == null) return;
             _message = _messageTitle = null;
             Hide();
@@ -239,7 +261,7 @@ namespace GrowingUp
         {
             if (_card == null) return;
             if (_shown && _group.alpha < 1f)
-                _group.alpha = Mathf.Min(1f, _group.alpha + Time.deltaTime / Mathf.Max(0.01f, fadeInSeconds));
+                _group.alpha = Mathf.Min(1f, _group.alpha + Time.unscaledDeltaTime / Mathf.Max(0.01f, fadeInSeconds));
             if (_message != null)
             {
                 // a timed message (the teddy hint) also goes when reached; the ending's choice stays until answered
@@ -462,7 +484,7 @@ namespace GrowingUp
         void LateUpdate()
         {
             // while the hint is new, the card backs away from a player walking towards it, so it can be read
-            if (_card == null || !_card.gameObject.activeSelf || Time.time - _shownAt >= minReadSeconds) return;
+            if (_card == null || !_card.gameObject.activeSelf || _anchored || Time.time - _shownAt >= minReadSeconds) return;
             float ahead = CardAhead();
             if (ahead < keepDistance) _card.position += _card.forward * (keepDistance - ahead);
         }

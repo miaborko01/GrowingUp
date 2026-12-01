@@ -12,7 +12,7 @@ namespace GrowingUp
     ///  3. The sun sets (world time of day, not the player's perception).
     ///  4. Waking up: two blinks (eyelids on the ScreenOverlay), the first slow, the second quicker.
     ///  5. Inner monologue: "Oh... just as tasty as I remember." The player turns around (towards the
-    ///     house, where the sun is going down): "Oh, it's getting late. I should go home." "It's been so
+    ///     house, where the sun is going down): "It's been so
     ///     long. I wonder if the old house is still there." -> AdultReturn.
     ///
     /// AUDIO: VO_Mother_Echo (reuses the intro's VO_Mother_HaveFun clip, with echo + reverb),
@@ -64,7 +64,6 @@ namespace GrowingUp
         [Header("Lines")]
         public string echoLine = "<i>...go have fun, sweetheart... don't be late...</i>";
         public string tastyLine = "<i>\"Oh... just as tasty as I remember.\"</i>";
-        public string lateLine = "<i>\"Oh, it's getting late. I should go home.\"</i>";
         public string houseLine = "<i>\"It's been so long. I wonder if the old house is still there.\"</i>";
 
         Quaternion _noonRot; Color _noonCol; float _noonInt, _noonAmb;
@@ -122,9 +121,7 @@ namespace GrowingUp
                 yield return null;
             }
             yield return new WaitForSeconds(0.8f);
-            Say(lateLine, 3.6f);
-            yield return new WaitForSeconds(3.9f);
-            Say(houseLine, 4.4f);
+            Say(houseLine, 4.4f); // ("it's getting late" removed: this line takes its place)
             yield return new WaitForSeconds(4.6f);
             _done = true;
             if (StoryManager.Instance != null) StoryManager.Instance.Complete(StoryStep.GrowingUp);

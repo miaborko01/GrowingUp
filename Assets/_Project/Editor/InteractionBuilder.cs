@@ -880,7 +880,6 @@ namespace GrowingUp.EditorTools
                          new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 1f) });
             gu.fxColour = grad;
             gu.sunsetIntensity = 0.85f; gu.sunsetElevation = 9f; gu.sunsetAmbient = 0.8f; gu.sunsetColour = new Color(1f, 0.58f, 0.32f);
-            gu.lateLine = "<i>\"Oh, it's getting late. I should go home.\"</i>";
             gu.houseLine = "<i>\"It's been so long. I wonder if the old house is still there.\"</i>";
 
             // Ending

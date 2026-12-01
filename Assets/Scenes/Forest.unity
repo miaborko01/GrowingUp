@@ -112566,7 +112566,6 @@ MonoBehaviour:
   sunsetSeconds: 9
   echoLine: <i>...go have fun, sweetheart... don't be late...</i>
   tastyLine: <i>"Oh... just as tasty as I remember."</i>
-  lateLine: <i>"Oh, it's getting late. I should go home."</i>
   houseLine: <i>"It's been so long. I wonder if the old house is still there."</i>
 --- !u!1 &755144084
 GameObject:
@@ -227476,7 +227475,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrowingUp.EndingSequence
   teddy: {fileID: 4111211255536300505}
   hintDistance: 4
-  hintText: 'Pick up the glowing teddy bear.
+  hintText: 'Pick up the teddy bear.
 
     <size=72%><color=#D8D8D8><b><color=#FFFFFF>Pick up:</color></b> reach down to it (or crouch: press the RIGHT thumbstick) and HOLD the GRIP button.</color></size>'
   hintSeconds: 12
@@ -348453,7 +348452,7 @@ MonoBehaviour:
     enabled: 1
   - moment: 3
     kind: 1
-    text: 'The log is too high! Push the glowing rock next to it and climb over.
+    text: 'The log is too high! Push the rock next to it and climb over.
 
       <size=72%><color=#D8D8D8><b><color=#FFFFFF>Move the rock:</color></b> reach it, HOLD the GRIP button and drag it against the log. Let go of GRIP to leave it there.
 
@@ -348462,7 +348461,7 @@ MonoBehaviour:
     enabled: 1
   - moment: 4
     kind: 1
-    text: 'Let''s hop across the glowing stones! Find them a bit to the right.
+    text: 'Let''s hop across the stones! Find them a bit to the right.
 
       <size=72%><color=#D8D8D8><b><color=#FFFFFF>Jump:</color></b> walk with the LEFT thumbstick and press A (right controller) to hop from stone to stone.</color></size>'
     zoneRadius: 2.2
@@ -348480,7 +348479,7 @@ MonoBehaviour:
     kind: 1
     text: 'Taste a magic berry!
 
-      <size=72%><color=#D8D8D8><b><color=#FFFFFF>Pick:</color></b> reach a glowing berry and HOLD the GRIP button.
+      <size=72%><color=#D8D8D8><b><color=#FFFFFF>Pick:</color></b> reach a berry and HOLD the GRIP button.
 
       <b><color=#FFFFFF>Eat:</color></b> keep holding and bring it to your mouth.</color></size>'
     zoneRadius: 1.6

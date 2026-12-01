@@ -124,10 +124,11 @@ namespace GrowingUp
             float yaw = log.transform.eulerAngles.y;
             var col = log.GetComponent<Collider>();
             float half = col != null ? Mathf.Min(col.bounds.extents.y, 0.3f) : 0.1f;
-            float ground = 0f;
-            if (Physics.Raycast(p + Vector3.up * 2f, Vector3.down, out RaycastHit hit, 4f, ~0, QueryTriggerInteraction.Ignore)) ground = hit.point.y;
-            foreach (var h in Physics.RaycastAll(p + Vector3.up * 2f, Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore))
-                if (!h.collider.transform.IsChildOf(log.transform) && h.collider.name == "Ground") ground = h.point.y;
+            // the first solid surface right below where it was let go (never something above it, never itself)
+            float ground = 0f, best = float.MinValue;
+            foreach (var h in Physics.RaycastAll(p + Vector3.up * 0.05f, Vector3.down, 30f, ~0, QueryTriggerInteraction.Ignore))
+                if (!h.collider.transform.IsChildOf(log.transform) && h.point.y > best) best = h.point.y;
+            if (best > float.MinValue) ground = best;
             log.transform.SetPositionAndRotation(new Vector3(p.x, ground + half, p.z), Quaternion.Euler(0f, yaw, 0f));
         }
 

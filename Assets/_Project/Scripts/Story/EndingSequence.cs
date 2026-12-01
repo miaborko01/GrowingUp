@@ -26,7 +26,7 @@ namespace GrowingUp
         [Header("At the house")]
         [Tooltip("The hint to pick up the teddy appears when the adult is this close to it (m, flat).")]
         public float hintDistance = 4f;
-        [TextArea(2, 4)] public string hintText = "Pick up the glowing teddy bear.\n<size=72%><color=#D8D8D8><b><color=#FFFFFF>Pick up:</color></b> reach down to it (or crouch: press the RIGHT thumbstick) and HOLD the GRIP button.</color></size>";
+        [TextArea(2, 4)] public string hintText = "Pick up the teddy bear.\n<size=72%><color=#D8D8D8><b><color=#FFFFFF>Pick up:</color></b> reach down to it (or crouch: press the RIGHT thumbstick) and HOLD the GRIP button.</color></size>";
         [Tooltip("Seconds the hint stays on screen.")]
         public float hintSeconds = 12f;
 
@@ -70,8 +70,11 @@ namespace GrowingUp
         {
             if (!Active() || Asked) return;
             Asked = true;
-            if (Subtitles.Instance != null) Subtitles.Instance.Show(question, 600f); // stays until answered
-            if (TutorialHints.Instance != null) TutorialHints.Instance.ShowMessage(choiceTitle, choiceText);
+            // the world freezes (time stops, no walking; the head still tracks, so it's comfortable in VR) and the
+            // question and the choice appear on a card just above the teddy
+            Freeze(true);
+            if (TutorialHints.Instance != null && teddy != null)
+                TutorialHints.Instance.ShowMessageAt(choiceTitle, question + "\n\n" + choiceText, teddy.Centre + Vector3.up * 0.32f);
         }
 
         void Update()
@@ -100,9 +103,20 @@ namespace GrowingUp
         [ContextMenu("Ending: Yes, return to childhood")] public void ChooseYes() { if (!_ending) StartCoroutine(End(true)); }
         [ContextMenu("Ending: No, stay")] public void ChooseNo() { if (!_ending) StartCoroutine(End(false)); }
 
+        /// Stops / restarts the world: time scale and the player's movement.
+        void Freeze(bool on)
+        {
+            Time.timeScale = on ? 0f : 1f;
+            var loco = AgeController.Instance != null ? AgeController.Instance.locomotor : null;
+            if (loco != null) { if (on) loco.DisableMovement(); else loco.EnableMovement(); }
+        }
+
+        void OnDisable() { if (Asked && !_ending) Time.timeScale = 1f; } // never leave the game frozen
+
         IEnumerator End(bool returnToChildhood)
         {
             _ending = true;
+            Freeze(false);
             if (TutorialHints.Instance != null) TutorialHints.Instance.ClearMessage();
             if (Subtitles.Instance != null) Subtitles.Instance.Hide();
             var age = AgeController.Instance;
