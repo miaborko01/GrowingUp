@@ -16,11 +16,6 @@ Grass (Assets/Polytope Studio/Lowpoly_Environments: PT_Grass_02 prefab, mesh, ma
 From Polytope Studio "Lowpoly Environment" (free sample, imported from "grass .unitypackage"; the demo scripts in the
 package were not imported). Source and license: TODO - check the Asset Store page / license.
 
-Trees and bushes (Assets/Polytope Studio/Lowpoly_Environments: PT_Pine_Tree_03_green, PT_Fruit_Tree_01_green /
-_apples / _pears / _plums (+ the "_cut" variants), PT_Generic_Shrub_01_green - prefabs, meshes, materials, textures,
-foliage + opaque vegetation shaders). Same Polytope Studio "Lowpoly Environment" source, imported from "tree1",
-"tree 2"-"tree 5", "pine trees" and "bush" .unitypackage. Source and license: TODO - same as the grass.
-
 Mushroom models (Assets/mushrooms.glb)
 Source and license: TODO - add where it was downloaded from and its license.
 
