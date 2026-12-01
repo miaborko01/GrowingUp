@@ -209,8 +209,8 @@ namespace GrowingUp.EditorTools
         }
 
         static float Flat(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
-        static bool InHouseArea(Vector3 p, float margin) => p.x > -3.6f - margin && p.x < 3.6f + margin && p.z > -7.6f - margin && p.z < -0.8f + margin;
-        static bool InRiver(Vector3 p, float margin) => Mathf.Abs(p.z - RiverZ) < RiverHalfWidth + margin;
+        public static bool InHouseArea(Vector3 p, float margin) => p.x > -3.6f - margin && p.x < 3.6f + margin && p.z > -7.6f - margin && p.z < -0.8f + margin;
+        public static bool InRiver(Vector3 p, float margin) => Mathf.Abs(p.z - RiverZ) < RiverHalfWidth + margin;
         /// Keeps the quest areas clear of forest scatter.
         public static bool InStation(Vector3 p, float extra)
         {

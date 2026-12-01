@@ -25,17 +25,17 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _FoamWidth: 0.12
+    - _FoamWidth: 0.035
     - _Gloss: 160
     - _RippleScale: 6
-    - _RippleStrength: 0.7
-    - _SpecStrength: 1.4
+    - _RippleStrength: 0.55
+    - _SpecStrength: 1.1
     - _SwellHeight: 0.006
     m_Colors:
-    - _DeepColor: {r: 0.06999998, g: 0.24999997, b: 0.31999996, a: 0.9}
+    - _DeepColor: {r: 0.1, g: 0.15, b: 0.14, a: 0.74}
     - _Flow: {r: 1, g: 0, b: 0, a: 0.18}
-    - _FoamColor: {r: 0.95, g: 0.96999997, b: 1, a: 1}
-    - _ShallowColor: {r: 0.27999997, g: 0.54999995, b: 0.54999995, a: 0.65}
-    - _SkyColor: {r: 0.55, g: 0.72, b: 0.86, a: 1}
+    - _FoamColor: {r: 0.74, g: 0.77, b: 0.75, a: 1}
+    - _ShallowColor: {r: 0.3, g: 0.36, b: 0.31, a: 0.38}
+    - _SkyColor: {r: 0.6, g: 0.66, b: 0.68, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -9,10 +9,13 @@ namespace GrowingUp
     /// child can stand on it.
     /// </summary>
     [RequireComponent(typeof(GrabbableItem))]
+    [DefaultExecutionOrder(10000)] // after the Meta Grabbable has moved it: our solid-contact correction is what gets drawn
     public class PushableRock : MonoBehaviour
     {
         [Tooltip("Max distance (m) the rock can be dragged away from its spot per second (heavy feel).")]
         public float maxDragSpeed = 0.5f;
+        [Tooltip("Extra margin (m) of the first, rough box test around the rock (the exact contact uses its real shape).")]
+        public float contactSkin = 0.02f;
         [Tooltip("Slight wobble while dragged (degrees).")]
         public float wobble = 1.5f;
 
@@ -23,9 +26,19 @@ namespace GrowingUp
         Vector3 _last;
         bool _wasHeld;
 
+        MeshCollider _shape; // the rock's real (convex) shape, an invisible trigger used only for the contact test
+
         void Awake()
         {
             _item = GetComponent<GrabbableItem>();
+            var mf = GetComponent<MeshFilter>();
+            if (mf != null && mf.sharedMesh != null)
+            {
+                var g = new GameObject("ContactShape") { layer = 2 }; // Ignore Raycast
+                g.transform.SetParent(transform, false);
+                _shape = g.AddComponent<MeshCollider>();
+                _shape.sharedMesh = mf.sharedMesh; _shape.convex = true; _shape.isTrigger = true;
+            }
             _groundY = transform.position.y;
             _last = transform.position;
         }
@@ -83,13 +96,17 @@ namespace GrowingUp
         static readonly Collider[] _overlaps = new Collider[16];
 
         /// True if the rock at this pose would sink into something solid (not the ground, the player or itself).
+        /// A box around its visible shape finds what is near; then the rock's real convex shape is tested against
+        /// each of those, so it stops exactly when its surface touches the log - no gap, no clipping.
         bool Blocked(Vector3 pos, Quaternion rot)
         {
+            var mf = GetComponent<MeshFilter>();
             var box = GetComponent<BoxCollider>();
-            if (box == null) return false;
-            Vector3 half = Vector3.Scale(box.size, transform.lossyScale) * 0.5f - Vector3.one * 0.01f;
+            Bounds b = mf != null && mf.sharedMesh != null ? mf.sharedMesh.bounds : (box != null ? new Bounds(box.center, box.size) : default);
+            if (b.size == Vector3.zero) return false;
+            Vector3 half = Vector3.Scale(b.extents, transform.lossyScale) + new Vector3(contactSkin, 0f, contactSkin);
             half.y = Mathf.Max(0.01f, half.y - 0.03f); // lift off the floor a little so the ground never counts
-            Vector3 centre = pos + rot * Vector3.Scale(box.center, transform.lossyScale) + Vector3.up * 0.03f;
+            Vector3 centre = pos + rot * Vector3.Scale(b.center, transform.lossyScale) + Vector3.up * 0.03f;
             int n = Physics.OverlapBoxNonAlloc(centre, half, _overlaps, rot, ~0, QueryTriggerInteraction.Ignore);
             var age = AgeController.Instance;
             for (int i = 0; i < n; i++)
@@ -97,7 +114,9 @@ namespace GrowingUp
                 var c = _overlaps[i];
                 if (c == null || c.transform.IsChildOf(transform) || c.name == "Ground") continue;
                 if (age != null && age.cameraRig != null && c.transform.IsChildOf(age.cameraRig.transform)) continue;
-                return true;
+                if (_shape == null) return true;
+                if (Physics.ComputePenetration(_shape, pos, rot, c, c.transform.position, c.transform.rotation, out _, out float depth) && depth > 0.0005f)
+                    return true;
             }
             return false;
         }
