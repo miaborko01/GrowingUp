@@ -206448,8 +206448,6 @@ MonoBehaviour:
   - {fileID: 604505350}
   - {fileID: 547091407}
   berryRadius: 0.0225
-  eatReach: 0.03
-  eatHoldSeconds: 0.35
   editorHoldToEat: 0
   bushGlow: {fileID: 1242682203}
   berryGlow: {r: 1, g: 0.35, b: 0.5, a: 1}
@@ -358214,7 +358212,7 @@ MonoBehaviour:
   _pointableElement: {fileID: 604505348}
   _rigidbody: {fileID: 604505347}
   _grabSource: {fileID: 0}
-  _useClosestPointAsGrabSource: 0
+  _useClosestPointAsGrabSource: 1
   _releaseDistance: 0
   _resetGrabOnGrabsUpdated: 1
 --- !u!1 &145368897173493381
@@ -359086,7 +359084,7 @@ MonoBehaviour:
   _pointableElement: {fileID: 547091405}
   _rigidbody: {fileID: 547091404}
   _grabSource: {fileID: 0}
-  _useClosestPointAsGrabSource: 0
+  _useClosestPointAsGrabSource: 1
   _releaseDistance: 0
   _resetGrabOnGrabsUpdated: 1
 --- !u!114 &2161931074657377979
@@ -359317,7 +359315,7 @@ MonoBehaviour:
   _pointableElement: {fileID: 559317726}
   _rigidbody: {fileID: 559317725}
   _grabSource: {fileID: 0}
-  _useClosestPointAsGrabSource: 0
+  _useClosestPointAsGrabSource: 1
   _releaseDistance: 0
   _resetGrabOnGrabsUpdated: 1
 --- !u!114 &2845448350390474922
@@ -359339,7 +359337,7 @@ MonoBehaviour:
   _pointableElement: {fileID: 457852901}
   _rigidbody: {fileID: 457852900}
   _grabSource: {fileID: 0}
-  _useClosestPointAsGrabSource: 0
+  _useClosestPointAsGrabSource: 1
   _releaseDistance: 0
   _resetGrabOnGrabsUpdated: 1
 --- !u!114 &2851578670270516938
@@ -360961,7 +360959,7 @@ MonoBehaviour:
   _pointableElement: {fileID: 267634581}
   _rigidbody: {fileID: 267634580}
   _grabSource: {fileID: 0}
-  _useClosestPointAsGrabSource: 0
+  _useClosestPointAsGrabSource: 1
   _releaseDistance: 0
   _resetGrabOnGrabsUpdated: 1
 --- !u!1 &6526623361174373305
@@ -361067,7 +361065,7 @@ MonoBehaviour:
   _pointableElement: {fileID: 1940709254}
   _rigidbody: {fileID: 1940709253}
   _grabSource: {fileID: 0}
-  _useClosestPointAsGrabSource: 0
+  _useClosestPointAsGrabSource: 1
   _releaseDistance: 0
   _resetGrabOnGrabsUpdated: 1
 --- !u!1 &6874474850467687762
@@ -361471,7 +361469,7 @@ MonoBehaviour:
   _pointableElement: {fileID: 801088072}
   _rigidbody: {fileID: 801088071}
   _grabSource: {fileID: 0}
-  _useClosestPointAsGrabSource: 0
+  _useClosestPointAsGrabSource: 1
   _releaseDistance: 0
   _resetGrabOnGrabsUpdated: 1
 --- !u!4 &7546614026414361315
@@ -361664,7 +361662,7 @@ MonoBehaviour:
   _pointableElement: {fileID: 1892355927}
   _rigidbody: {fileID: 1892355926}
   _grabSource: {fileID: 0}
-  _useClosestPointAsGrabSource: 0
+  _useClosestPointAsGrabSource: 1
   _releaseDistance: 0
   _resetGrabOnGrabsUpdated: 1
 --- !u!114 &7857208235232754480

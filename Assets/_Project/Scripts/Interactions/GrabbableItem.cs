@@ -40,7 +40,7 @@ namespace GrowingUp
         {
             if (Locked) return;
             HeldSeconds = IsHeld ? HeldSeconds + Time.deltaTime : 0f;
-            if (IsHeld)
+            if (IsHeld && !WasEverGrabbed)
             {
                 WasEverGrabbed = true;
                 if (planted) { planted = false; Body.constraints = RigidbodyConstraints.None; }
@@ -53,16 +53,6 @@ namespace GrowingUp
             if (Locked) return;
             Body.linearVelocity = Vector3.zero; Body.angularVelocity = Vector3.zero;
             transform.SetPositionAndRotation(_startPos + Vector3.up * 0.05f, _startRot);
-        }
-
-        /// Put it back exactly where it started and hold it there again (a berry let go of goes back on the bush).
-        public void Replant()
-        {
-            if (Locked) return;
-            Body.linearVelocity = Vector3.zero; Body.angularVelocity = Vector3.zero;
-            transform.SetPositionAndRotation(_startPos, _startRot);
-            Body.constraints = RigidbodyConstraints.FreezeAll;
-            planted = true;
         }
 
         /// Snap into a final place and stop being grabbable (placed rock, mushroom in the ring).
