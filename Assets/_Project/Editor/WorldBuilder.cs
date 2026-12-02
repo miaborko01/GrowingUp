@@ -523,10 +523,6 @@ namespace GrowingUp.EditorTools
 
             // Static environment at the stations
             var env = new GameObject("StationEnvironment").transform; env.SetParent(root, false);
-            var clearing = Mat("M_ClearingGrass", new Color(0.33f, 0.41f, 0.21f), 0.05f);
-            clearing.SetTexture("_BaseMap", null);
-            // (no flat clearing disc: the forest floor runs through the fairy ring)
-            if (false) Prim(PrimitiveType.Cylinder, "FairyRing_Clearing", env, FairyRingCenter + Vector3.up * 0.004f, new Vector3((RingRadius + 1.3f) * 2f, 0.002f, (RingRadius + 1.3f) * 2f), clearing, false);
             var tree = Place(FF + "tree_1.prefab", env, FairyRingCenter + new Vector3(0.8f, 0f, 3.6f), 200f, 0.55f, true);
             if (tree) tree.name = "OldTree";
             SetStatic(env.gameObject);

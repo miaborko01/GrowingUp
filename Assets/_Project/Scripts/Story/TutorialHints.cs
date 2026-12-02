@@ -180,15 +180,15 @@ namespace GrowingUp
         {
             var story = StoryManager.Instance;
             if (story != null) _introStation = story.SpawnFor(StoryStep.Intro);
-            foreach (var g in FindObjectsByType<GlowMushrooms>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (var g in FindObjectsByType<GlowMushrooms>(FindObjectsInactive.Include))
                 if (g.interactive != null && g.interactive.Length > 0) _pathShrooms = g;
-            _dandelions = FindObjectsByType<Dandelion>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            _dandelions = FindObjectsByType<Dandelion>(FindObjectsInactive.Include);
             _log = FindAnyObjectByType<LogCrossing>(FindObjectsInactive.Include);
             _river = FindAnyObjectByType<RiverCrossing>(FindObjectsInactive.Include);
             _bridge = FindAnyObjectByType<RiverBridge>(FindObjectsInactive.Include);
             _bush = FindAnyObjectByType<BushTunnel>(FindObjectsInactive.Include);
             _berries = FindAnyObjectByType<BerryBush>(FindObjectsInactive.Include);
-            foreach (var o in FindObjectsByType<InteractOutline>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (var o in FindObjectsByType<InteractOutline>(FindObjectsInactive.Include))
             {
                 if (o.name.StartsWith("SteppingStone")) _stones.Add(o.transform);
                 if (_bridge != null && _bridge.logs != null && System.Array.IndexOf(_bridge.logs, o.GetComponent<GrabbableItem>()) >= 0) _adultLogGlow.Add(o.gameObject);

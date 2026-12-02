@@ -312,13 +312,6 @@ namespace GrowingUp.EditorTools
         // ================================================================ fairy ring + berry bush
         static void FairyRingAndBerries()
         {
-            // no flat green clearing disc at the fairy ring (for either age): the forest floor runs through it
-            var disc = GameObject.Find("FairyRing_Clearing");
-            foreach (var g in Object.FindObjectsByType<AgeGate>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                if (g.childOnly != null && disc != null && System.Array.IndexOf(g.childOnly, disc) >= 0)
-                { g.childOnly = System.Array.FindAll(g.childOnly, x => x != disc); EditorUtility.SetDirty(g); }
-            if (disc != null) Object.DestroyImmediate(disc);
-
             var bb = Object.FindAnyObjectByType<BerryBush>(FindObjectsInactive.Include);
             if (bb == null) return;
             MeshRenderer bush = null;
