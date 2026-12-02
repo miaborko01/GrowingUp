@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -16,11 +17,10 @@ namespace GrowingUp
 
         public GrabbableItem[] berries;
         public float berryRadius = 0.015f;
+        [Tooltip("Extra reach of the mouth for a berry (world m): bigger = easier to eat.")]
+        public float eatReach = 0.03f;
         [Tooltip("A held berry has to stay at the mouth this long to be eaten (a deliberate bite, not passing the face).")]
-        public float eatHoldSeconds = 0.35f;
-        [Tooltip("The berry must be pulled at least this much closer to the mouth after grabbing it (rig-local m, x body " +
-                 "scale: child 0.15 -> 5 cm) - so a berry grabbed with the hand already near the face isn't eaten at once.")]
-        public float pullTowardsMouth = 0.15f;
+        public float eatHoldSeconds = 0.3f;
         [Tooltip("Keyboard / simulator testing only: holding a berry for 2 s eats it. Off for real play.")]
         public bool editorHoldToEat = false;
         public ParticleSystem bushGlow;
@@ -38,7 +38,8 @@ namespace GrowingUp
         public bool Revealed { get; private set; }
         public bool Eaten { get; private set; }
         MaterialPropertyBlock _mpb;
-        readonly System.Collections.Generic.Dictionary<GrabbableItem, float> _grabDist = new System.Collections.Generic.Dictionary<GrabbableItem, float>();
+        readonly HashSet<GrabbableItem> _held = new HashSet<GrabbableItem>();
+        readonly HashSet<GrabbableItem> _cameToMouth = new HashSet<GrabbableItem>();
 
         void Awake()
         {
@@ -126,18 +127,23 @@ namespace GrowingUp
             foreach (var b in berries)
             {
                 if (b == null || b.Locked || !b.gameObject.activeInHierarchy) continue;
-                if (!b.IsHeld) { _grabDist.Remove(b); continue; } // only a berry in the hand, brought to the mouth
-                var mouth = MouthZone.Instance;
-                if (mouth == null) continue;
-                float dist = Vector3.Distance(b.transform.position, mouth.transform.position);
-                if (!_grabDist.TryGetValue(b, out float startDist)) { _grabDist[b] = dist; continue; }
-                // pulled towards the face since it was grabbed?
-                bool pulled = startDist - dist >= pullTowardsMouth * mouth.transform.lossyScale.x / 0.6f;
+                if (!b.IsHeld)
+                {
+                    // let go without eating it: the berry goes back on the bush (it never gets lost in the grass)
+                    if (_held.Remove(b)) b.Replant();
+                    _cameToMouth.Remove(b);
+                    continue;
+                }
+                _held.Add(b);
+                bool atMouth = MouthZone.IsAtMouth(b.transform.position, berryRadius + eatReach);
+                // it only counts once it has been away from the mouth while held and then brought to it
+                // (a berry grabbed with the hand already at the face isn't eaten at once)
+                if (!atMouth) _cameToMouth.Add(b);
                 bool simEat = false;
 #if UNITY_EDITOR
                 simEat = editorHoldToEat && b.HeldSeconds > 2f; // optional keyboard testing shortcut
 #endif
-                if (simEat || (pulled && MouthZone.HeldAtMouth(b, b.transform.position, berryRadius, eatHoldSeconds))) { Eat(b); break; }
+                if (simEat || (_cameToMouth.Contains(b) && MouthZone.HeldAtMouth(b, b.transform.position, berryRadius + eatReach, eatHoldSeconds))) { Eat(b); break; }
             }
         }
 

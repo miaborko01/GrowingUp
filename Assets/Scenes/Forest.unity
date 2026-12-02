@@ -206448,8 +206448,8 @@ MonoBehaviour:
   - {fileID: 604505350}
   - {fileID: 547091407}
   berryRadius: 0.0225
+  eatReach: 0.03
   eatHoldSeconds: 0.35
-  pullTowardsMouth: 0.15
   editorHoldToEat: 0
   bushGlow: {fileID: 1242682203}
   berryGlow: {r: 1, g: 0.35, b: 0.5, a: 1}
@@ -348464,7 +348464,7 @@ MonoBehaviour:
     text: 'Let''s hop across the stones! Find them a bit to the right.
 
       <size=72%><color=#D8D8D8><b><color=#FFFFFF>Jump:</color></b> walk with the LEFT thumbstick and press A (right controller) to hop from stone to stone.</color></size>'
-    zoneRadius: 2.2
+    zoneRadius: 0.6
     enabled: 1
   - moment: 5
     kind: 1
@@ -348473,7 +348473,7 @@ MonoBehaviour:
       <size=72%><color=#D8D8D8><b><color=#FFFFFF>Crouch:</color></b> press down (click) the RIGHT thumbstick.
 
       <b><color=#FFFFFF>Crawl:</color></b> then push the LEFT thumbstick forward until you are out the other side.</color></size>'
-    zoneRadius: 3
+    zoneRadius: 1
     enabled: 1
   - moment: 6
     kind: 1

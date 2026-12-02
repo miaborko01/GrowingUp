@@ -70,10 +70,10 @@ namespace GrowingUp
                 text = "The log is too high! Push the rock next to it and climb over." + Ctl +
                        "<b><color=#FFFFFF>Move the rock:</color></b> reach it, HOLD the GRIP button and drag it against the log. Let go of GRIP to leave it there.\n" +
                        "<b><color=#FFFFFF>Climb:</color></b> press A (right controller) to jump onto the rock, then A again to jump over the log." + CtlEnd },
-            new Guide { moment = Moment.River, kind = Kind.Mandatory, zoneRadius = 2.2f,
+            new Guide { moment = Moment.River, kind = Kind.Mandatory, zoneRadius = 0.6f, // at the bank: then the stones light up
                 text = "Let's hop across the stones! Find them a bit to the right." + Ctl +
                        "<b><color=#FFFFFF>Jump:</color></b> walk with the LEFT thumbstick and press A (right controller) to hop from stone to stone." + CtlEnd },
-            new Guide { moment = Moment.Bush, kind = Kind.Mandatory, zoneRadius = 3f,
+            new Guide { moment = Moment.Bush, kind = Kind.Mandatory, zoneRadius = 1f, // right at the tunnel entrance
                 text = "What's hiding in there? Let's crawl through the tunnel!" + Ctl +
                        "<b><color=#FFFFFF>Crouch:</color></b> press down (click) the RIGHT thumbstick.\n" +
                        "<b><color=#FFFFFF>Crawl:</color></b> then push the LEFT thumbstick forward until you are out the other side." + CtlEnd },
