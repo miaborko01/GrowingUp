@@ -9,6 +9,7 @@
     "com.unity.inputsystem": "1.20.0",
     "com.unity.render-pipelines.universal": "17.6.0",
     "com.unity.ugui": "2.6.0",
+    "com.unity.xr.androidxr-openxr": "1.5.1",
     "com.unity.xr.arfoundation": "6.6.2",
     "com.unity.xr.meta-openxr": "2.6.1",
     "com.unity.xr.openxr": "1.18.0",
