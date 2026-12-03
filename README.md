@@ -38,28 +38,7 @@ There are also side quests you can do whenever you like: touch the glowing mushr
 | Eat a berry / blow a dandelion | Bring it to your mouth |
 | Ending choice | A = yes, B = no |
 
-## Debug (editor / simulator)
-
-With the Game view focused:
-
-| Key | What it does |
-|---|---|
-| `1`–`8` | Jump to a story step (1 Intro, 2 Log, 3 River, 4 Bush Tunnel, 5 Berries, 6 Growing Up, 7 Adult Return, 8 Ending) |
-| `N` | Complete the current step |
-| `G` (or the left Menu button) | Toggle between child and adult |
-| `Y` / `N` | Answer the ending question |
-
-In the Meta XR Simulator, move with the simulated **thumbstick**. The headset-movement keys move only the camera, not the body, so the game never sees you reach the log, the river or the bush.
-
-## Tech
-
-- **Engine:** Unity 6.6 (6000.6.6f1), URP.
-- **Meta XR:** Meta XR All-in-One SDK with Building Blocks: Camera Rig (OVRCameraRig), Controller Tracking, Grab Interaction and Locomotion. It does not use the XR Interaction Toolkit.
-- **Scene:** `Assets/Scenes/Forest.unity`.
-- **Age values:** `Assets/_Project/Settings/AgeSettings.asset` holds every age-dependent value in one ScriptableObject with a Child and an Adult profile: scale, eye height, speed, jump, perception volume, audio and music.
-- **Changing age:** only the player rig is scaled (0.333 for the child, 1.0 for the adult). The environment is never scaled or swapped.
-
-### Project layout
+## Project layout
 
 ```
 Assets/_Project/
