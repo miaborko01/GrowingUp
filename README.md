@@ -1,6 +1,6 @@
 # Growing Up
 
-A VR experience for Meta Quest, made for the Interaction Models course.
+A VR experience for Meta Quest, made for the Interaction Models course - team members: Mia Borko, Adrià Freixas, Bilgesu Güvenç, Serena Squitieri, Doğa Tanrıverdi
 
 You walk through one forest at two ages: first as a tiny child, then as an adult. The forest itself never changes. Only the player changes: body size, movement, and how the world looks and sounds.
 
